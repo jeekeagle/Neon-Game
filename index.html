@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon-Game · 小游戏合集</title>
+<meta name="description" content="Neon-Game —— 单文件、可离线打开就玩的小游戏合集。第一款：《小猫咪赛跑》3D 版。">
+<style>
+  :root{
+    --ink:#2F2A3A; --ink-soft:#6B6279; --cream:#FFF7E8; --paper:#FFFDF6;
+    --accent:#FF7A4D; --accent-deep:#C9452A; --yellow:#FFD34E; --teal:#2FAE98; --pink:#FF9DB8; --sky:#7CC8F2;
+    --font:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; color:var(--ink); font-family:var(--font); line-height:1.65;
+    background:var(--cream); min-height:100vh;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:
+      radial-gradient(circle at 10% 4%, rgba(255,211,78,.42), transparent 30%),
+      radial-gradient(circle at 90% 8%, rgba(124,200,242,.34), transparent 28%),
+      radial-gradient(circle at 50% 104%, rgba(255,157,184,.28), transparent 42%),
+      repeating-conic-gradient(from 0deg at 50% -10%, rgba(255,208,80,.10) 0deg 6deg, transparent 6deg 12deg);
+  }
+  a{ color:inherit; }
+  .wrap{ width:min(1140px, 100%); margin:0 auto; padding:24px 24px 56px; }
+
+  /* ---- 顶栏 ---- */
+  .top{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .brand{ display:inline-flex; align-items:center; gap:10px; text-decoration:none; }
+  .brand-badge{
+    display:grid; place-items:center; width:42px; height:42px; border-radius:13px;
+    background:var(--yellow); border:3px solid var(--ink); box-shadow:0 3px 0 rgba(47,42,58,.85);
+    font-weight:900; font-size:16px; letter-spacing:.02em;
+  }
+  .brand-name{ font-weight:900; font-size:21px; letter-spacing:.02em; }
+  .repo-link{
+    display:inline-flex; align-items:center; gap:6px; padding:6px 15px; text-decoration:none;
+    background:#fff; border:2.5px solid var(--ink); border-radius:999px; box-shadow:0 3px 0 rgba(47,42,58,.8);
+    font-weight:800; font-size:14px; transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .repo-link:hover{ transform:translateY(-2px); box-shadow:0 5px 0 rgba(47,42,58,.8); }
+  .repo-link:active{ transform:translateY(2px); box-shadow:0 1px 0 rgba(47,42,58,.8); }
+
+  /* ---- 开篇 ---- */
+  .hero{ padding:54px 0 10px; }
+  .eyebrow{
+    display:inline-block; margin:0 0 14px; padding:3px 14px; border-radius:999px;
+    background:#FF7A59; color:#fff; border:2.5px solid var(--ink); box-shadow:0 2.5px 0 rgba(47,42,58,.85);
+    font-weight:900; font-size:12.5px; letter-spacing:.16em; transform:rotate(-1.6deg);
+  }
+  .hero h1{
+    margin:0; font-size:clamp(38px, 6.6vw, 68px); line-height:1.14; font-weight:900; letter-spacing:.02em;
+  }
+  .hero h1 .hl{
+    display:inline-block; padding:0 12px 4px;
+    background:linear-gradient(180deg, transparent 56%, var(--yellow) 56%, var(--yellow) 92%, transparent 92%);
+    transform:rotate(-1deg);
+  }
+  .hero .sub{ margin:16px 0 0; max-width:620px; font-size:clamp(15px, 1.8vw, 18px); font-weight:700; color:var(--ink-soft); }
+
+  /* ---- 列表 ---- */
+  .sec-head{ display:flex; align-items:baseline; gap:12px; margin:46px 0 16px; }
+  .sec-head h2{ margin:0; font-size:clamp(22px, 3vw, 30px); font-weight:900; letter-spacing:.04em; }
+  .sec-head .count{ font-size:14px; font-weight:800; color:var(--ink-soft); }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap:24px; align-items:stretch; }
+
+  .card{
+    display:flex; flex-direction:column; overflow:hidden; background:var(--paper);
+    border:3px solid var(--ink); border-radius:26px; box-shadow:0 8px 0 rgba(47,42,58,.86);
+    transition:transform .16s ease, box-shadow .16s ease;
+  }
+  .card:hover{ transform:translateY(-4px); box-shadow:0 12px 0 rgba(47,42,58,.86); }
+
+  .cover{ position:relative; display:block; aspect-ratio:16 / 10; background:#F3E7D2; border-bottom:3px solid var(--ink); overflow:hidden; }
+  .cover img{ width:100%; height:100%; object-fit:cover; display:block; transition:transform .35s ease; }
+  .card:hover .cover img{ transform:scale(1.035); }
+  .cover.art{ display:grid; place-items:center; background:linear-gradient(135deg,#FFE5B4 0%,#FFC9D3 52%,#BCE6FA 100%); }
+  .cover.art .art-glyph{ font-size:clamp(48px,8vw,84px); line-height:1; filter:drop-shadow(0 5px 0 rgba(47,42,58,.18)); }
+  .cover.art .art-label{ position:absolute; left:0; right:0; bottom:16px; text-align:center; font-weight:900; font-size:15px; letter-spacing:.08em; color:var(--ink); }
+  .badge{
+    position:absolute; left:14px; top:14px; padding:1px 11px; border-radius:999px;
+    background:var(--yellow); border:2.5px solid var(--ink); box-shadow:0 2px 0 rgba(47,42,58,.8);
+    font-weight:900; font-size:13px; letter-spacing:.06em;
+  }
+  .play-hint{
+    position:absolute; right:14px; bottom:14px; display:inline-flex; align-items:center; gap:5px;
+    padding:5px 15px 5px 11px; border-radius:999px; background:#FFFDF6; border:2.5px solid var(--ink);
+    box-shadow:0 3px 0 rgba(47,42,58,.85); font-weight:900; font-size:14px;
+  }
+  .play-hint svg{ width:17px; height:17px; fill:var(--accent); }
+
+  .card-body{ display:flex; flex-direction:column; flex:1; padding:18px 20px 20px; }
+  .title-row{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+  .title-row h3{ margin:0; font-size:25px; font-weight:900; letter-spacing:.03em; line-height:1.2; }
+  .ver{ padding:1px 10px; border-radius:999px; background:#E7F6F0; border:2px solid var(--ink); font-weight:900; font-size:12.5px; color:#1F7F6E; }
+  .tags{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 0; padding:0; list-style:none; }
+  .tags li{ padding:1px 10px; border-radius:999px; background:#fff; border:2px solid rgba(47,42,58,.85); font-weight:800; font-size:12.5px; line-height:1.55; }
+  .desc{ margin:12px 0 0; font-size:14.5px; font-weight:600; color:#544B62; }
+  .actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; padding:9px 26px; border-radius:999px;
+    text-decoration:none; font-weight:900; font-size:16px; line-height:1.3;
+    transition:transform .1s ease, box-shadow .1s ease, background .15s ease;
+  }
+  .btn.primary{ background:linear-gradient(180deg,#FF9A62 0%, #FF6B4A 100%); color:#fff; border:3px solid var(--ink); box-shadow:0 5px 0 #A83226; letter-spacing:.06em; }
+  .btn.primary:hover{ transform:translateY(-2px); box-shadow:0 7px 0 #A83226; }
+  .btn.primary:active{ transform:translateY(3px); box-shadow:0 2px 0 #A83226; }
+  .btn.ghost{ background:#fff; border:2.5px solid var(--ink); box-shadow:0 3px 0 rgba(47,42,58,.8); font-size:14.5px; padding:8px 20px; }
+  .btn.ghost:hover{ background:#FFF4DA; transform:translateY(-2px); box-shadow:0 5px 0 rgba(47,42,58,.8); }
+  .btn.ghost:active{ transform:translateY(2px); box-shadow:0 1px 0 rgba(47,42,58,.8); }
+
+  .card.soon{
+    background:rgba(255,253,246,.55); border:3px dashed rgba(47,42,58,.42); box-shadow:none;
+  }
+  .card.soon:hover{ transform:none; box-shadow:none; }
+  .soon-inner{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:40px 24px; min-height:260px; color:var(--ink-soft); }
+  .soon-mark{
+    display:grid; place-items:center; width:54px; height:54px; border-radius:50%;
+    border:2.5px dashed rgba(47,42,58,.45); font-size:30px; font-weight:900; line-height:1; color:var(--ink-soft);
+  }
+  .soon-inner h3{ margin:14px 0 0; font-size:19px; font-weight:900; color:#5A5168; }
+  .soon-inner p{ margin:6px 0 0; font-size:14px; font-weight:700; }
+
+  /* ---- 页脚 ---- */
+  .foot{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 18px;
+    margin-top:52px; padding-top:18px; border-top:2.5px dashed rgba(47,42,58,.3);
+    font-size:13px; font-weight:800; color:var(--ink-soft);
+  }
+  .foot a{ text-decoration:none; border-bottom:2px solid rgba(47,42,58,.25); }
+  .foot a:hover{ color:var(--ink); border-bottom-color:var(--ink); }
+
+  @media (max-width: 720px){
+    .wrap{ padding:16px 14px 42px; }
+    .hero{ padding:34px 0 4px; }
+    .hero .sub{ margin-top:12px; }
+    .sec-head{ margin:32px 0 12px; }
+    .grid{ gap:18px; }
+    .card{ border-radius:22px; box-shadow:0 6px 0 rgba(47,42,58,.86); }
+    .card:hover{ transform:none; box-shadow:0 6px 0 rgba(47,42,58,.86); }
+    .card-body{ padding:15px 16px 17px; }
+    .title-row h3{ font-size:22px; }
+    .actions .btn.primary{ flex:1 1 auto; }
+    .card.soon{ min-height:0; }
+    .soon-inner{ min-height:170px; padding:26px 18px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="Neon-Game 首页">
+      <span class="brand-badge" aria-hidden="true">NG</span>
+      <span class="brand-name">Neon-Game</span>
+    </a>
+    <a class="repo-link" href="https://github.com/jeekeagle/Neon-Game" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">NEON · GAME COLLECTION</p>
+    <h1>小游戏合集，<br><span class="hl">打开就能玩</span>。</h1>
+    <p class="sub">每个游戏都是一个独立的单文件网页：不用安装、不用联网，手机和电脑都能打开。后续会不断加入新的游戏。</p>
+  </section>
+
+  <main>
+    <div class="sec-head">
+      <h2>已收录</h2>
+      <span class="count">3 款游戏 · 持续更新</span>
+    </div>
+
+    <div class="grid">
+      <article class="card">
+        <a class="cover" href="games/kitty-race/" aria-label="打开《小猫咪赛跑》3D 版">
+          <img src="games/kitty-race/preview-race.png" alt="《小猫咪赛跑》3D 版游戏画面：五只小猫在有道具和拦网的跑道上比赛">
+          <span class="badge">01</span>
+          <span class="play-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>开始比赛</span>
+        </a>
+        <div class="card-body">
+          <div class="title-row">
+            <h3>小猫咪赛跑</h3>
+            <span class="ver">3D 版</span>
+          </div>
+          <ul class="tags">
+            <li>3D</li>
+            <li>Three.js</li>
+            <li>5 岁+</li>
+            <li>中文配音</li>
+            <li>键盘 / 触屏</li>
+          </ul>
+          <p class="desc">五只小猫的 3D 运动会。奶糖、薯条、毛子、张飞、麦麦在五条跑道上比赛，白猫当裁判；跑道上会冒出小鱼干、大鸡腿、惊喜礼盒和彩虹滑梯，也会不断落下红蓝拦网，按字母还能放出小魔法。</p>
+          <div class="actions">
+            <a class="btn primary" href="games/kitty-race/">开始比赛</a>
+            <a class="btn ghost" href="games/kitty-race/classic-2d.html">2D 经典版</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="cover" href="cat-race/" aria-label="打开《小猫咪魔法赛跑》">
+          <img src="cat-race/imgs/shutiao.png" alt="《小猫咪魔法赛跑》猫咪角色：薯条">
+          <span class="badge">02</span>
+          <span class="play-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>开始比赛</span>
+        </a>
+        <div class="card-body">
+          <div class="title-row">
+            <h3>小猫咪魔法赛跑</h3>
+            <span class="ver">2D 版</span>
+          </div>
+          <ul class="tags">
+            <li>键盘魔法</li>
+            <li>4 岁+</li>
+            <li>触屏</li>
+            <li>全员奖状</li>
+          </ul>
+          <p class="desc">六只猫咪同场竞技，敲不同字母随机触发彩虹风、闪电靴、冰淇淋雨等十二种魔法；数字键 1 至 6 可以给指定小猫点名加油，赛后每只猫都有奖状。</p>
+          <div class="actions">
+            <a class="btn primary" href="cat-race/">开始比赛</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <a class="cover art" href="kitty-keyboard/" aria-label="打开《小猫咪键盘乐园》">
+          <span class="art-glyph" aria-hidden="true">🐾</span>
+          <span class="art-label">A S D F J K · 空格</span>
+          <span class="badge">03</span>
+          <span class="play-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>开始玩</span>
+        </a>
+        <div class="card-body">
+          <div class="title-row">
+            <h3>小猫咪键盘乐园</h3>
+            <span class="ver">启蒙版</span>
+          </div>
+          <ul class="tags">
+            <li>认键盘</li>
+            <li>4 岁+</li>
+            <li>三种模式</li>
+            <li>触屏</li>
+          </ul>
+          <p class="desc">小猫蹲在键盘前，点它或敲对应按键就跳起来摁下去。自由玩、找一找、一起跳三种模式，让小朋友在玩里认住 A、S、D、F、J、K 和空格键。</p>
+          <div class="actions">
+            <a class="btn primary" href="kitty-keyboard/">开始玩</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>Neon-Game · 小游戏合集</span>
+    <a href="https://github.com/jeekeagle/Neon-Game" target="_blank" rel="noopener">github.com/jeekeagle/Neon-Game</a>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,1 +1,8 @@
+# 工作区里的临时产物与本地环境，不进仓库
 .workbuddy/
+.chrome-test/
+tmp/
+shots/
+node_modules/
+Thumbs.db
+.DS_Store
