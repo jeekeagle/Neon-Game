@@ -191,6 +191,7 @@ body{
   background:var(--keycolor,#FFE08A);
 }
 .key.rainbow-pressed.pressed{background:linear-gradient(90deg,#FFD5D5,#FFE3C4,#FFF0B8,#D2F5DC,#D3ECFF,#E7DAFF)}
+.key.queued{background:#FFF3D1;box-shadow:0 5px 0 #D8BFA9,0 0 0 4px rgba(255,214,90,.55)}
 .key.special{font-size:18px;background:#FFF1DF}
 .key.space{font-size:22px;letter-spacing:4px;background:#FFF0D5}
 .key .paw{position:absolute;right:3px;bottom:2px;width:20px;height:20px;pointer-events:none;opacity:.95}
@@ -474,14 +475,18 @@ function setMode(m){
   if(mode===m) return;
   mode = m;
   document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+  // 切换模式时统一中止在途调度，避免残留动画与排队任务
+  sessionToken++;
+  jobQueue.length = 0;
+  workerBusy = false;
   clearTimeout(partyTimer); clearTimeout(successTimer);
-  partyToken++;
-  document.querySelectorAll('.key.pressed').forEach(k=>k.classList.remove('pressed','rainbow-pressed'));
+  partyToken++; partyRunning = false; pendingRound = false;
+  document.querySelectorAll('.key.pressed,.key.queued').forEach(k=>k.classList.remove('pressed','rainbow-pressed','queued'));
   catRain.innerHTML='';
   kitten.classList.toggle('party-hidden', m==='party');
   renderPrompt();
   if(m==='party') partyRound();
-  else if(!jumping) setPos(homePos());
+  else setPos(homePos());
   playSoft();
 }
 soundBtn.addEventListener('click',()=>{
@@ -520,12 +525,14 @@ function newChallenge(){
   renderPrompt();
 }
 
-/* ================= 小猫动作：就在键盘前面，跳起来摁键 ================= */
+/* ================= 小猫动作：单 worker + FIFO 队列 + 动态节拍 ================= */
 const stage = document.getElementById('stage');
 const playZone = document.getElementById('playZone');
-let animId = 0;
+let sessionToken = 0;   // 模式切换时递增，使在途动作失效
 let currentPos = null;
-let jumping = false;
+let workerBusy = false; // 互斥锁：同一时刻只有一只小猫执行一轮完整动作
+const jobQueue = [];
+const MAX_QUEUE = 8;
 
 function homePos(){
   const z = playZone.getBoundingClientRect();
@@ -539,14 +546,13 @@ function setPos(p, sx=1, sy=1, rot=0){
   currentPos = {x:p.x,y:p.y};
   kitten.style.transform = `translate(${p.x}px,${p.y}px) scale(${sx},${sy}) rotate(${rot}deg)`;
 }
-function easeOut(t){ return 1 - Math.pow(1-t,3); }
 function easeInOut(t){ return t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2; }
 
 function glide(from, to, dur, arc, tilt, token){
   return new Promise(resolve=>{
     const t0 = performance.now();
     function frame(now){
-      if(token!==animId) return resolve(false);
+      if(token!==sessionToken) return resolve(false);
       const t = Math.min(1,(now-t0)/(dur*1000));
       const e = easeInOut(t);
       const x = from.x + (to.x-from.x)*e;
@@ -560,8 +566,35 @@ function glide(from, to, dur, arc, tilt, token){
   });
 }
 
-async function kittyPress(keyEl, colorIndex){
-  const id = ++animId;
+function enqueue(keyEl, colorIndex){
+  if(jobQueue.length >= MAX_QUEUE) return; // 限流，防止狂点无限堆积
+  jobQueue.push({keyEl, colorIndex});
+  keyEl.classList.add('queued'); // 入队即给预约光圈，孩子马上知道"收到了"
+  pump();
+}
+
+function tempoFor(backlog){
+  // 积压越多，单轮动作越紧凑，但始终完整执行，不半路打断
+  if(backlog>=4) return {scurry:.06, jump:.11, hold:.05, back:.12};
+  if(backlog>=2) return {scurry:.08, jump:.14, hold:.06, back:.16};
+  return {scurry:.16, jump:.24, hold:.14, back:.34};
+}
+
+async function pump(){
+  if(workerBusy || !jobQueue.length) return;
+  workerBusy = true;
+  const token = sessionToken;
+  const job = jobQueue.shift();
+  job.keyEl.classList.remove('queued');
+  const t = tempoFor(jobQueue.length + 1);
+  await kittyPress(job.keyEl, job.colorIndex, t, token);
+  if(token===sessionToken){
+    workerBusy = false;
+    pump(); // 上一轮完整回到原位后，才接下一个任务
+  }
+}
+
+async function kittyPress(keyEl, colorIndex, t, token){
   const kRect = keyEl.getBoundingClientRect();
   const zRect = playZone.getBoundingClientRect();
   const kw = kitten.offsetWidth, kh = kitten.offsetHeight;
@@ -573,16 +606,15 @@ async function kittyPress(keyEl, colorIndex){
   const start = nowPos();
   const home = homePos();
 
-  jumping = true;
   kittenInner.classList.add('jumping');
   setKittenColor(colorIndex);
 
   // 第一步：沿键盘前面快速挪到目标键正前方
-  const ok1 = await glide(start,{x:landX,y:home.y},.16,18,true,id);
-  if(!ok1 || id!==animId) return;
+  const ok1 = await glide(start,{x:landX,y:home.y},t.scurry,18,true,token);
+  if(!ok1) return;
   // 第二步：跳起来，扑到键上
-  const ok2 = await glide({x:landX,y:home.y},{x:landX,y:landY},.24,56,false,id);
-  if(!ok2 || id!==animId) return;
+  const ok2 = await glide({x:landX,y:home.y},{x:landX,y:landY},t.jump,56,false,token);
+  if(!ok2) return;
 
   keyEl.classList.add('pressed');
   if(colorIndex===6) keyEl.classList.add('rainbow-pressed');
@@ -592,17 +624,21 @@ async function kittyPress(keyEl, colorIndex){
   impact(keyEl, colorIndex);
   addStar(1);
 
-  await new Promise(r=>setTimeout(r,140));
-  if(id!==animId){ keyEl.classList.remove('pressed','rainbow-pressed'); return; }
+  await new Promise(r=>setTimeout(r,t.hold*1000));
+  if(token!==sessionToken){ keyEl.classList.remove('pressed','rainbow-pressed'); return; }
   keyEl.classList.remove('pressed','rainbow-pressed');
   kittenInner.classList.remove('squash');
 
-  // 第三步：弹回键盘前面的家
-  const ok3 = await glide({x:landX,y:landY},{x:home.x,y:home.y},.34,54,true,id);
-  if(!ok3 || id!==animId) return;
-  jumping = false;
+  // 第三步：队列里还有下一个时，就地弹回键盘前沿直接连跳，不每次跑回中央
+  if(jobQueue.length>0){
+    const ok3 = await glide({x:landX,y:landY},{x:landX,y:home.y},t.back*.65,32,true,token);
+    if(!ok3) return;
+  }else{
+    const ok3 = await glide({x:landX,y:landY},{x:home.x,y:home.y},t.back,54,true,token);
+    if(!ok3) return;
+    setPos(home);
+  }
   kittenInner.classList.remove('jumping');
-  setPos(home);
 }
 
 /* ================= 点击反馈：星星、泡泡、爪印 ================= */
@@ -663,10 +699,35 @@ function burstConfetti(n){
   }
 }
 
-/* ================= 一起跳：好多小猫从上面一块儿跳下来 ================= */
-let partyToken = 0, partyTimer = null;
-function partyRound(){
+/* ================= 一起跳：轮次互斥 + 请求合并 ================= */
+let partyToken = 0, partyTimer = null, partyRunning = false, pendingRound = false;
+
+function tapKey(keyEl, colorIndex){
+  // 即时反馈：不打断正在跳的群猫，只让被点的键亮一下并出声
+  const token = partyToken;
+  keyEl.classList.add('pressed');
+  if(colorIndex===6) keyEl.classList.add('rainbow-pressed');
+  playKeySound(keyEl.dataset.key);
+  if(keyEl.dataset.act==='space') playMeow();
+  impact(keyEl, colorIndex);
+  addStar(1);
+  setTimeout(()=>{
+    if(token===partyToken) keyEl.classList.remove('pressed','rainbow-pressed');
+  },200);
+}
+
+function requestPartyRound(){
+  if(partyRunning){
+    pendingRound = true; // 一轮进行中的多次点击合并为一次"再来一轮"
+    return;
+  }
+  partyRound();
+}
+
+async function partyRound(){
   if(mode!=='party') return;
+  partyRunning = true;
+  pendingRound = false;
   const token = ++partyToken;
   clearTimeout(partyTimer);
   catRain.innerHTML='';
@@ -719,7 +780,13 @@ function partyRound(){
     }).catch(()=>{});
   });
   setTimeout(()=>{ if(token===partyToken && mode==='party'){ burstConfetti(30); playCheer(); } },580);
-  partyTimer = setTimeout(()=>{ if(token===partyToken && mode==='party') partyRound(); }, maxDelay+430+460+420+1400);
+  // 等这一轮全部猫弹走后，才解锁；连点请求优先，否则自动续播
+  await new Promise(r=>setTimeout(r, maxDelay+430+460+420));
+  if(token!==partyToken || mode!=='party') return;
+  catRain.innerHTML='';
+  partyRunning = false;
+  if(pendingRound) requestPartyRound();
+  else partyTimer = setTimeout(()=>{ if(token===partyToken && mode==='party') partyRound(); },1400);
 }
 
 /* ================= 交互总控 ================= */
@@ -729,7 +796,11 @@ function colorFor(key){
   return n % 6;
 }
 function onCat(i, cardEl){
-  if(mode==='party'){ partyRound(); playSoft(); return; }
+  if(mode==='party'){
+    tapKey(keyEls.get(CATS[i].key), i);
+    requestPartyRound();
+    return;
+  }
   const c = CATS[i];
   if(c.rainbow){ setMode('party'); return; } // 彩虹猫召集所有小猫一起跳
   const keyEl = keyEls.get(c.key);
@@ -742,16 +813,20 @@ function onCat(i, cardEl){
       return;
     }
   }
-  if(keyEl) kittyPress(keyEl,i);
+  if(keyEl) enqueue(keyEl,i);
 }
 function onKey(key, keyEl){
-  if(mode==='party'){ partyRound(); playSoft(); return; }
   const ci = colorFor(key);
+  if(mode==='party'){
+    tapKey(keyEl, ci);
+    requestPartyRound();
+    return;
+  }
   if(mode==='find' && key in CAT_BY_KEY){
     if(CAT_BY_KEY[key]===challenge) success();
     else { playSoft(); return; }
   }
-  kittyPress(keyEl,ci);
+  enqueue(keyEl, ci);
 }
 let successTimer = null;
 function success(){
@@ -773,7 +848,7 @@ document.addEventListener('keydown',e=>{
   onKey(key,keyEls.get(key));
 });
 
-window.addEventListener('resize',()=>{ if(!jumping) setPos(homePos()); });
+window.addEventListener('resize',()=>{ if(!workerBusy) setPos(homePos()); });
 
 /* 启动 */
 initDeco();
