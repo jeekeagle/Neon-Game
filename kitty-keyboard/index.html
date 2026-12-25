@@ -16,7 +16,7 @@
   --stripe:#E85D5D;
   --u:58px;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{margin:0;height:100%}
 body{
   font-family:"Yuanti SC","YouYuan","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
@@ -64,12 +64,18 @@ body{
 .mode-btn.on{background:#FFD65A;box-shadow:0 2px 0 #E3B63E}
 .mode-btn.on.rainbow{background:linear-gradient(90deg,#FFA3A3,#FFC584,#FFE484,#9EE4B4,#8ECDFF,#C9A6FF)}
 .star-box{
-  display:flex;align-items:center;gap:6px;background:#FFF0B8;border:3px solid var(--ink);
-  border-radius:999px;padding:7px 15px;box-shadow:0 4px 0 #E6CDB8;font-weight:900;font-size:19px;min-width:84px;justify-content:center;
+  position:relative;display:flex;align-items:center;gap:6px;background:#FFF0B8;border:3px solid var(--ink);
+  border-radius:999px;padding:7px 15px 10px;box-shadow:0 4px 0 #E6CDB8;font-weight:900;font-size:19px;min-width:84px;justify-content:center;
+  overflow:hidden;
 }
 .star-box svg{width:22px;height:22px}
 .star-box.pop{animation:pop .35s ease}
 @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.22) rotate(-4deg)}100%{transform:scale(1)}}
+.star-meter{
+  position:absolute;left:0;bottom:0;height:5px;width:0;
+  background:linear-gradient(90deg,#FF7B7B,#FFA85C,#FFD65A,#7ED99A,#79C4FF,#C49BFF);
+  transition:width .28s ease;
+}
 
 /* 小猫选择条 */
 .picker{position:relative;z-index:3;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;flex:0 0 auto;flex-wrap:wrap}
@@ -144,7 +150,8 @@ body{
 @keyframes happy{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg) translateY(-8px)}75%{transform:rotate(10deg) translateY(-8px)}}
 .kitten.party-hidden{opacity:0}
 .cat-rain{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:visible}
-.rain-cat{position:absolute;left:0;top:0;width:98px;height:108px;will-change:transform;transform-origin:50% 88%}
+.cat-cameo{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:visible}
+.rain-cat,.cameo-cat{position:absolute;left:0;top:0;width:98px;height:108px;will-change:transform;transform-origin:50% 88%}
 
 /* 地面线（小猫站在键盘前） */
 .ground{
@@ -201,7 +208,7 @@ body{
 
 @media(max-width:1080px){.brand{font-size:21px}.mode-btn{font-size:13px;padding:5px 9px}.mode-btn svg{width:16px;height:16px}.pill{font-size:14px;padding:7px 12px}}
 @media(max-width:940px){:root{--u:46px}.key{height:46px;font-size:18px}.cat-card{width:84px}.cat-avatar{width:52px;height:48px}.brand{font-size:19px}}
-@media(max-width:720px){:root{--u:34px}.key{height:40px;font-size:15px;border-radius:10px;border-width:2px;box-shadow:0 4px 0 #D8BFA9}.keyboard{gap:6px;padding:10px 10px 12px}.krow{gap:5px}.cat-card{width:70px;padding:4px}.cat-avatar{width:44px;height:40px}.cat-name{font-size:11px}.cat-key{width:20px;height:20px;font-size:10px}.kitten,.rain-cat{width:84px;height:94px}.brand{font-size:16px}.brand-badge{width:34px;height:34px}.mode-btn{font-size:11px;padding:4px 6px;gap:2px}.mode-btn svg{width:14px;height:14px}.pill{font-size:12px;padding:5px 8px}.star-box{font-size:14px;min-width:60px;padding:5px 8px}.prompt-text,.challenge-label{font-size:12px}}
+@media(max-width:720px){:root{--u:34px}.key{height:40px;font-size:15px;border-radius:10px;border-width:2px;box-shadow:0 4px 0 #D8BFA9}.keyboard{gap:6px;padding:10px 10px 12px}.krow{gap:5px}.cat-card{width:70px;padding:4px}.cat-avatar{width:44px;height:40px}.cat-name{font-size:11px}.cat-key{width:20px;height:20px;font-size:10px}.kitten,.rain-cat,.cameo-cat{width:84px;height:94px}.brand{font-size:16px}.brand-badge{width:34px;height:34px}.mode-btn{font-size:11px;padding:4px 6px;gap:2px}.mode-btn svg{width:14px;height:14px}.pill{font-size:12px;padding:5px 8px}.star-box{font-size:14px;min-width:60px;padding:5px 8px}.prompt-text,.challenge-label{font-size:12px}}
 </style>
 </head>
 <body>
@@ -217,7 +224,7 @@ body{
     <div class="controls">
       <div class="mode-group" id="modeGroup" role="group" aria-label="游戏模式"></div>
       <button class="pill" id="soundBtn" type="button" aria-label="开关声音"></button>
-      <div class="star-box" id="starBox"><span id="starIcon"></span><span id="starCount">0</span></div>
+      <div class="star-box" id="starBox"><span id="starIcon"></span><span id="starCount">0</span><span class="star-meter" id="starMeter"></span></div>
     </div>
   </header>
 
@@ -230,6 +237,7 @@ body{
       <div class="ground"></div>
       <div class="kitten" id="kitten"><div class="kitten-inner" id="kittenInner"></div></div>
       <div class="cat-rain" id="catRain"></div>
+      <div class="cat-cameo" id="catCameo"></div>
       <div class="fx" id="fx"></div>
     </div>
     <div class="keyboard-wrap">
@@ -367,6 +375,37 @@ function playSoft(){
   tone(392,.2,.10,'sine');
   tone(523.25,.22,.08,'sine',.06);
 }
+/* 语音点名：给 4 岁孩子念出颜色猫和键名，静音或不支持时静默降级 */
+let lastSpeak = 0;
+function speakCat(i){
+  if(muted || !('speechSynthesis' in window)) return;
+  const now = performance.now();
+  if(now - lastSpeak < 380) return;
+  lastSpeak = now;
+  try{
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const c = CATS[i];
+    const u = new SpeechSynthesisUtterance(c.rainbow ? '彩虹猫，喵！' : `${c.name}，${c.key}`);
+    u.lang = 'zh-CN'; u.rate = 1.05; u.pitch = 1.25;
+    const zh = synth.getVoices().find(v=>/^zh/i.test(v.lang));
+    if(zh) u.voice = zh;
+    setTimeout(()=>synth.speak(u), 0);
+  }catch(_){}
+}
+/* 触屏用 pointerdown 即时响应，键盘 Enter/Space 仍走 click，按元素一次性去重 */
+function bindTap(el, fn){
+  el.addEventListener('pointerdown', e=>{
+    if(e.button != null && e.button !== 0) return;
+    el.__pointerHandled = true;
+    setTimeout(()=>{ el.__pointerHandled = false; }, 700);
+    fn(el, e);
+  });
+  el.addEventListener('click', e=>{
+    if(el.__pointerHandled){ el.__pointerHandled = false; return; }
+    fn(el, e);
+  });
+}
 
 /* ================= 键盘布局 ================= */
 const ROWS = [
@@ -399,7 +438,7 @@ function buildKeyboard(){
         paw.className='paw'; paw.innerHTML = svgPaw(CATS[ci].fur, !!CATS[ci].rainbow);
         b.appendChild(paw);
       }
-      b.addEventListener('click',()=>onKey(def.k,b));
+      bindTap(b,()=>onKey(def.k,b));
       r.appendChild(b);
       if(!keyEls.has(def.k)) keyEls.set(def.k,b);
     });
@@ -433,7 +472,7 @@ function buildPicker(){
     b.type='button'; b.className='cat-card' + (i===activeCat?' active':'') + (c.rainbow?' rainbow':'');
     b.style.setProperty('--card', c.rainbow ? '#FFD65A' : c.fur);
     b.innerHTML = `<span class="cat-key">${c.rainbow?'★':c.key}</span><span class="cat-avatar">${kittenSVG(c,true)}</span><span class="cat-name">${c.name}</span>`;
-    b.addEventListener('click',()=>onCat(i,b));
+    bindTap(b,()=>onCat(i,b));
     p.appendChild(b);
   });
 }
@@ -444,6 +483,7 @@ function refreshPicker(){
 const kitten = document.getElementById('kitten');
 const kittenInner = document.getElementById('kittenInner');
 const catRain = document.getElementById('catRain');
+const catCameo = document.getElementById('catCameo');
 function setKittenColor(i){
   activeCat = i;
   kittenInner.innerHTML = kittenSVG(CATS[i]);
@@ -464,7 +504,7 @@ function buildModes(){
     b.type='button'; b.className='mode-btn'+(m.cls?' '+m.cls:'')+(mode===m.id?' on':'');
     b.dataset.mode=m.id;
     b.innerHTML=m.icon()+`<span>${m.label}</span>`;
-    b.addEventListener('click',()=>setMode(m.id));
+    bindTap(b,()=>setMode(m.id));
     modeGroup.appendChild(b);
   });
 }
@@ -482,15 +522,17 @@ function setMode(m){
   clearTimeout(partyTimer); clearTimeout(successTimer);
   partyToken++; partyRunning = false; pendingRound = false;
   document.querySelectorAll('.key.pressed,.key.queued').forEach(k=>k.classList.remove('pressed','rainbow-pressed','queued'));
-  catRain.innerHTML='';
+  catRain.innerHTML=''; catCameo.innerHTML='';
+  if('speechSynthesis' in window) window.speechSynthesis.cancel();
   kitten.classList.toggle('party-hidden', m==='party');
   renderPrompt();
   if(m==='party') partyRound();
   else setPos(homePos());
   playSoft();
 }
-soundBtn.addEventListener('click',()=>{
+bindTap(soundBtn,()=>{
   soundOn = !soundOn; muted = !soundOn;
+  if(!soundOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
   renderControls();
   if(soundOn) playSoft();
 });
@@ -679,6 +721,7 @@ function impact(keyEl, colorIndex){
 function addStar(n){
   stars+=n;
   document.getElementById('starCount').textContent = stars;
+  document.getElementById('starMeter').style.width = (stars>0 && stars%10===0 ? 100 : (stars%10)*10) + '%';
   const box=document.getElementById('starBox');
   box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
   if(stars%10===0){ burstConfetti(40); playCheer(); }
@@ -722,6 +765,46 @@ function requestPartyRound(){
     return;
   }
   partyRound();
+}
+
+/* 点名跳落：群里正在跳也不打断，单独放一只孩子点的颜色猫下来摁这个键 */
+const MAX_CAMEOS = 4;
+function soloDrop(keyEl, colorIndex){
+  if(!keyEl || catCameo.children.length >= MAX_CAMEOS) return;
+  const cat = CATS[colorIndex];
+  const zRect = playZone.getBoundingClientRect();
+  const kRect = keyEl.getBoundingClientRect();
+  const small = window.innerWidth<=720;
+  const cw = small ? 84 : 98, ch = small ? 94 : 108;
+  const lx = kRect.left - zRect.left + kRect.width/2 - cw/2;
+  const ly = kRect.top - zRect.top + kRect.height/2 - ch*0.92;
+  const startX = lx + (Math.random()-.5)*40;
+  const startY = -ch - 30;
+  const tilt = (Math.random()<.5 ? -1 : 1) * (8 + Math.random()*8);
+  const token = partyToken;
+
+  const el = document.createElement('div');
+  el.className = 'cameo-cat';
+  el.innerHTML = `<div class="kitten-inner">${kittenSVG(cat)}</div>`;
+  catCameo.appendChild(el);
+
+  el.animate([
+    {transform:`translate(${startX}px,${startY}px) rotate(${tilt}deg)`, offset:0},
+    {transform:`translate(${lx}px,${ly-64}px) rotate(${tilt*-0.25}deg)`, offset:.58},
+    {transform:`translate(${lx}px,${ly}px) scale(1.12,.86) rotate(0deg)`, offset:1}
+  ], {duration:340, easing:'cubic-bezier(.25,.7,.35,1)', fill:'both'}).finished.then(()=>{
+    if(token!==partyToken || mode!=='party'){ el.remove(); return; }
+    keyEl.classList.add('pressed');
+    if(cat.rainbow) keyEl.classList.add('rainbow-pressed');
+    setTimeout(()=>{
+      if(token===partyToken) keyEl.classList.remove('pressed','rainbow-pressed');
+      el.animate([
+        {transform:`translate(${lx}px,${ly}px) scale(1.12,.86)`, offset:0},
+        {transform:`translate(${lx}px,${ly-48}px) scale(.95,1.06) rotate(${tilt}deg)`, offset:.4},
+        {transform:`translate(${startX}px,${startY}px) rotate(${tilt*1.3}deg)`, offset:1}
+      ], {duration:360, easing:'ease-in', fill:'forwards'}).finished.then(()=>el.remove()).catch(()=>el.remove());
+    },150);
+  }).catch(()=>el.remove());
 }
 
 async function partyRound(){
@@ -796,8 +879,11 @@ function colorFor(key){
   return n % 6;
 }
 function onCat(i, cardEl){
+  speakCat(i);
   if(mode==='party'){
-    tapKey(keyEls.get(CATS[i].key), i);
+    const keyEl = keyEls.get(CATS[i].key);
+    tapKey(keyEl, i);
+    soloDrop(keyEl, i);
     requestPartyRound();
     return;
   }
@@ -817,11 +903,15 @@ function onCat(i, cardEl){
 }
 function onKey(key, keyEl){
   const ci = colorFor(key);
+  const catIndex = key in CAT_BY_KEY ? CAT_BY_KEY[key] : ci;
   if(mode==='party'){
     tapKey(keyEl, ci);
+    soloDrop(keyEl, catIndex);
+    speakCat(catIndex);
     requestPartyRound();
     return;
   }
+  if(key in CAT_BY_KEY) speakCat(catIndex);
   if(mode==='find' && key in CAT_BY_KEY){
     if(CAT_BY_KEY[key]===challenge) success();
     else { playSoft(); return; }
