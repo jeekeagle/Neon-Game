@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>小猫咪键盘乐园</title>
+<style>
+:root{
+  --ink:#5A4038;
+  --ink-soft:#8C7165;
+  --cream:#FFF7E9;
+  --paper:#FFFDF8;
+  --peach:#FFE6D4;
+  --shadow:rgba(90,64,56,.14);
+  --fur:#FF7676;
+  --stripe:#E85D5D;
+  --u:58px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  font-family:"Yuanti SC","YouYuan","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  background:linear-gradient(180deg,#FFF9EE 0%,#FFEEDC 58%,#FFE3D3 100%);
+  overflow:hidden;
+  user-select:none;
+}
+.app{position:relative;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;padding:12px 16px 16px;max-width:1180px;margin:0 auto}
+
+/* 背景装饰 */
+.bg-deco{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.cloud{position:absolute;opacity:.85;animation:float 9s ease-in-out infinite}
+.cloud svg{display:block}
+.doodle{position:absolute;opacity:.35;animation:float 7s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(3deg)}}
+
+/* 顶栏 */
+.topbar{position:relative;z-index:3;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex:0 0 auto}
+.brand{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:900;letter-spacing:1px;color:var(--ink);text-shadow:0 2px 0 #fff}
+.brand-badge{width:44px;height:44px;border-radius:15px;background:#FFE1A8;border:3px solid var(--ink);box-shadow:0 4px 0 #E8C58A;display:grid;place-items:center}
+.brand-badge svg{width:28px;height:28px}
+.controls{display:flex;align-items:center;gap:10px}
+.pill{
+  font-family:inherit;font-weight:800;font-size:16px;color:var(--ink);cursor:pointer;
+  background:var(--paper);border:3px solid var(--ink);border-radius:999px;
+  padding:8px 16px;box-shadow:0 4px 0 #E6CDB8;transition:transform .12s,box-shadow .12s;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;
+}
+.pill:hover{transform:translateY(-2px)}
+.pill:active{transform:translateY(3px);box-shadow:0 1px 0 #E6CDB8}
+.pill.on{background:#FFD65A;box-shadow:0 4px 0 #E3B63E}
+.pill svg{width:20px;height:20px;flex:none}
+.mode-group{
+  display:flex;align-items:center;gap:3px;background:rgba(255,253,248,.72);
+  border:3px solid var(--ink);border-radius:999px;padding:3px;box-shadow:0 4px 0 #E6CDB8;
+}
+.mode-btn{
+  font-family:inherit;font-weight:800;font-size:15px;color:var(--ink);cursor:pointer;
+  background:transparent;border:none;border-radius:999px;padding:5px 12px;
+  display:flex;align-items:center;gap:5px;white-space:nowrap;transition:background .15s,transform .12s;
+}
+.mode-btn svg{width:18px;height:18px;flex:none}
+.mode-btn:hover{background:#FFF0D8}
+.mode-btn.on{background:#FFD65A;box-shadow:0 2px 0 #E3B63E}
+.mode-btn.on.rainbow{background:linear-gradient(90deg,#FFA3A3,#FFC584,#FFE484,#9EE4B4,#8ECDFF,#C9A6FF)}
+.star-box{
+  display:flex;align-items:center;gap:6px;background:#FFF0B8;border:3px solid var(--ink);
+  border-radius:999px;padding:7px 15px;box-shadow:0 4px 0 #E6CDB8;font-weight:900;font-size:19px;min-width:84px;justify-content:center;
+}
+.star-box svg{width:22px;height:22px}
+.star-box.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.22) rotate(-4deg)}100%{transform:scale(1)}}
+
+/* 小猫选择条 */
+.picker{position:relative;z-index:3;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px;flex:0 0 auto;flex-wrap:wrap}
+.cat-card{
+  position:relative;cursor:pointer;font-family:inherit;
+  width:106px;padding:7px 6px 6px;border-radius:22px;
+  background:var(--paper);border:3px solid var(--ink);box-shadow:0 5px 0 #E6CDB8;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  transition:transform .14s ease,box-shadow .14s ease,background .14s;
+  --card:var(--fur);
+}
+.cat-card:hover{transform:translateY(-4px) rotate(-2deg)}
+.cat-card:active{transform:translateY(3px);box-shadow:0 2px 0 #E6CDB8}
+.cat-card.active{background:var(--card);transform:translateY(-4px) scale(1.05);box-shadow:0 5px 0 var(--ink),0 10px 18px var(--shadow)}
+.cat-card.active .cat-name{background:#fff;border-radius:999px;padding:1px 8px}
+.cat-avatar{width:64px;height:58px;display:block;pointer-events:none}
+.cat-name{font-size:15px;font-weight:900;color:var(--ink);pointer-events:none;line-height:1.25}
+.cat-key{
+  position:absolute;top:-9px;right:-8px;width:28px;height:28px;border-radius:10px;
+  background:var(--card);border:3px solid var(--ink);color:var(--ink);
+  font-size:14px;font-weight:900;display:grid;place-items:center;box-shadow:0 2px 0 #E6CDB8;
+}
+.cat-card.rainbow .cat-key{background:#fff}
+.cat-card.active.rainbow{background:linear-gradient(135deg,#FF9A9A 0%,#FFC07A 20%,#FFE27A 40%,#9CE2AE 60%,#8BCBFF 80%,#C9A4FF 100%)}
+.cat-card.shake{animation:shake .36s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px) rotate(-4deg)}75%{transform:translateX(7px) rotate(4deg)}}
+
+/* 提示条 */
+.prompt{
+  position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:12px;
+  margin-top:10px;min-height:52px;flex:0 0 auto;max-width:100%;
+}
+.prompt-text{
+  background:var(--paper);border:3px solid var(--ink);border-radius:999px;
+  padding:7px 20px;font-size:17px;font-weight:800;box-shadow:0 4px 0 #E6CDB8;
+  display:flex;align-items:center;gap:10px;white-space:nowrap;
+}
+.prompt-text svg{width:22px;height:22px;flex:none}
+.challenge-card{
+  display:flex;align-items:center;gap:12px;background:#FFF3C9;border:3px solid var(--ink);
+  border-radius:999px;padding:5px 16px 5px 8px;box-shadow:0 4px 0 #E6CDB8;
+  animation:pop .3s ease;
+}
+.challenge-cat{width:56px;height:50px;flex:none}
+.challenge-arrow{font-size:24px;font-weight:900;color:var(--ink-soft)}
+.challenge-key{
+  width:46px;height:46px;border-radius:13px;background:var(--paper);border:3px solid var(--ink);
+  box-shadow:0 3px 0 #E6CDB8;display:grid;place-items:center;font-size:22px;font-weight:900;position:relative;
+}
+.challenge-key .paw{position:absolute;right:2px;bottom:1px;width:15px;height:15px}
+.challenge-label{font-size:17px;font-weight:900;white-space:nowrap}
+.challenge-card.right{background:#D8F7D5;animation:pop .45s ease}
+
+/* 舞台：小猫 + 键盘 */
+.stage{position:relative;z-index:2;flex:1 1 auto;width:100%;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.play-zone{position:relative;width:100%;flex:1 1 auto;min-height:130px}
+.kitten{
+  position:absolute;left:0;top:0;width:112px;height:124px;z-index:6;
+  will-change:transform;transform-origin:50% 88%;pointer-events:none;
+}
+.kitten-inner{
+  width:100%;height:100%;transform-origin:50% 88%;
+  filter:drop-shadow(0 8px 6px rgba(90,64,56,.16));
+}
+.kitten-inner svg{width:100%;height:100%;display:block;overflow:visible}
+.kitten-inner .tail{transform-origin:92px 96px;animation:tailWag 2.2s ease-in-out infinite}
+@keyframes tailWag{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(10deg)}}
+.kitten-inner.jumping .tail{animation-duration:.5s}
+.kitten-inner.squash{animation:squash .22s ease}
+@keyframes squash{0%{transform:scale(1,1)}50%{transform:scale(1.14,.84)}100%{transform:scale(1,1)}}
+.kitten-inner.happy{animation:happy .5s ease}
+@keyframes happy{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg) translateY(-8px)}75%{transform:rotate(10deg) translateY(-8px)}}
+.kitten.party-hidden{opacity:0}
+.cat-rain{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:visible}
+.rain-cat{position:absolute;left:0;top:0;width:98px;height:108px;will-change:transform;transform-origin:50% 88%}
+
+/* 地面线（小猫站在键盘前） */
+.ground{
+  position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);
+  width:min(760px,92%);height:14px;border-radius:999px;
+  background:rgba(230,190,160,.35);border:2px dashed rgba(140,113,101,.3);
+}
+
+/* 粒子层 */
+.fx{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:visible}
+.spark{position:absolute;will-change:transform,opacity;animation:sparkFly .85s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes sparkFly{
+  0%{transform:translate(-50%,-50%) scale(.4) rotate(0);opacity:1}
+  60%{opacity:1}
+  100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(var(--sc)) rotate(var(--rot));opacity:0}
+}
+.pop-label{position:absolute;font-size:26px;font-weight:900;color:var(--ink);text-shadow:0 2px 0 #fff,0 -1px 0 #fff;animation:labelUp .9s ease-out forwards;white-space:nowrap}
+@keyframes labelUp{0%{transform:translate(-50%,-50%) scale(.5);opacity:0}25%{transform:translate(-50%,-80%) scale(1.15);opacity:1}100%{transform:translate(-50%,-160%) scale(1);opacity:0}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.confetti-piece{position:absolute;top:-24px;width:12px;height:16px;border-radius:3px;animation:confettiFall var(--dur) linear forwards}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(var(--rot));opacity:.8}}
+
+/* 键盘 */
+.keyboard-wrap{position:relative;z-index:4;width:100%;display:flex;justify-content:center;padding:6px 0 2px}
+.keyboard{
+  background:#F2DEC9;border:4px solid var(--ink);border-radius:26px;
+  padding:14px 16px 16px;box-shadow:0 8px 0 #D9BBA0,0 16px 28px var(--shadow);
+  display:flex;flex-direction:column;gap:8px;
+}
+.krow{display:flex;justify-content:center;gap:7px}
+.key{
+  position:relative;font-family:inherit;cursor:pointer;
+  width:calc(var(--u) * var(--w,1));height:52px;flex:none;
+  background:var(--paper);border:3px solid var(--ink);border-radius:13px;
+  box-shadow:0 5px 0 #D8BFA9;
+  display:flex;align-items:center;justify-content:center;
+  font-size:21px;font-weight:900;color:var(--ink);
+  transition:transform .08s ease,background .15s ease,box-shadow .08s ease;
+  padding:0;
+}
+.key:hover{background:#FFF5E4}
+.key.pressed{
+  transform:translateY(5px);box-shadow:0 0 0 #D8BFA9;
+  background:var(--keycolor,#FFE08A);
+}
+.key.rainbow-pressed.pressed{background:linear-gradient(90deg,#FFD5D5,#FFE3C4,#FFF0B8,#D2F5DC,#D3ECFF,#E7DAFF)}
+.key.special{font-size:18px;background:#FFF1DF}
+.key.space{font-size:22px;letter-spacing:4px;background:#FFF0D5}
+.key .paw{position:absolute;right:3px;bottom:2px;width:20px;height:20px;pointer-events:none;opacity:.95}
+.key.hint{animation:keyHint .65s ease-in-out infinite alternate}
+@keyframes keyHint{from{box-shadow:0 5px 0 #D8BFA9,0 0 0 0 rgba(255,214,90,.8)}to{box-shadow:0 5px 0 #D8BFA9,0 0 0 8px rgba(255,214,90,0)}}
+.key.hint::before{content:"";position:absolute;inset:-6px;border:3px dashed var(--ink);border-radius:17px;opacity:.75;pointer-events:none}
+
+@media(max-width:1080px){.brand{font-size:21px}.mode-btn{font-size:13px;padding:5px 9px}.mode-btn svg{width:16px;height:16px}.pill{font-size:14px;padding:7px 12px}}
+@media(max-width:940px){:root{--u:46px}.key{height:46px;font-size:18px}.cat-card{width:84px}.cat-avatar{width:52px;height:48px}.brand{font-size:19px}}
+@media(max-width:720px){:root{--u:34px}.key{height:40px;font-size:15px;border-radius:10px;border-width:2px;box-shadow:0 4px 0 #D8BFA9}.keyboard{gap:6px;padding:10px 10px 12px}.krow{gap:5px}.cat-card{width:70px;padding:4px}.cat-avatar{width:44px;height:40px}.cat-name{font-size:11px}.cat-key{width:20px;height:20px;font-size:10px}.kitten,.rain-cat{width:84px;height:94px}.brand{font-size:16px}.brand-badge{width:34px;height:34px}.mode-btn{font-size:11px;padding:4px 6px;gap:2px}.mode-btn svg{width:14px;height:14px}.pill{font-size:12px;padding:5px 8px}.star-box{font-size:14px;min-width:60px;padding:5px 8px}.prompt-text,.challenge-label{font-size:12px}}
+</style>
+</head>
+<body>
+
+<div class="bg-deco" id="bgDeco"></div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge" id="brandBadge"></span>
+      <span>小猫咪键盘乐园</span>
+    </div>
+    <div class="controls">
+      <div class="mode-group" id="modeGroup" role="group" aria-label="游戏模式"></div>
+      <button class="pill" id="soundBtn" type="button" aria-label="开关声音"></button>
+      <div class="star-box" id="starBox"><span id="starIcon"></span><span id="starCount">0</span></div>
+    </div>
+  </header>
+
+  <nav class="picker" id="picker" aria-label="选一只小猫咪"></nav>
+
+  <div class="prompt" id="prompt"></div>
+
+  <main class="stage" id="stage">
+    <div class="play-zone" id="playZone">
+      <div class="ground"></div>
+      <div class="kitten" id="kitten"><div class="kitten-inner" id="kittenInner"></div></div>
+      <div class="cat-rain" id="catRain"></div>
+      <div class="fx" id="fx"></div>
+    </div>
+    <div class="keyboard-wrap">
+      <div class="keyboard" id="keyboard"></div>
+    </div>
+  </main>
+</div>
+
+<div class="confetti" id="confetti"></div>
+
+<script>
+/* ================= 图标与小猫绘制 ================= */
+function svgStar(fill='#FFC93C'){
+  return `<svg viewBox="0 0 24 24" fill="${fill}" stroke="#5A4038" stroke-width="1.6" stroke-linejoin="round"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9z"/></svg>`;
+}
+const RAINBOW_STOPS = `<stop offset="0%" stop-color="#FF7B7B"/><stop offset="20%" stop-color="#FFA85C"/><stop offset="40%" stop-color="#FFD65A"/><stop offset="60%" stop-color="#7ED99A"/><stop offset="80%" stop-color="#79C4FF"/><stop offset="100%" stop-color="#C49BFF"/>`;
+let svgUid = 0;
+function svgPaw(fill='#FF7676', rainbow=false){
+  const rid = 'rr' + (++svgUid);
+  const defs = rainbow ? `<defs><linearGradient id="${rid}" x1="0" y1="0" x2="1" y2="1">${RAINBOW_STOPS}</linearGradient></defs>` : '';
+  const f = rainbow ? `url(#${rid})` : fill;
+  return `<svg viewBox="0 0 24 24">${defs}<g fill="${f}"><ellipse cx="12" cy="16.5" rx="6" ry="4.7"/><ellipse cx="5.3" cy="10.2" rx="2.3" ry="3" transform="rotate(-20 5.3 10.2)"/><ellipse cx="9.6" cy="6.8" rx="2.3" ry="3" transform="rotate(-7 9.6 6.8)"/><ellipse cx="14.4" cy="6.8" rx="2.3" ry="3" transform="rotate(7 14.4 6.8)"/><ellipse cx="18.7" cy="10.2" rx="2.3" ry="3" transform="rotate(20 18.7 10.2)"/></g></svg>`;
+}
+function svgRainbow(){
+  return `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M3 18a9 9 0 0118 0" stroke="#FF7B7B"/><path d="M6 18a6 6 0 0112 0" stroke="#FFC93C"/><path d="M9 18a3 3 0 016 0" stroke="#79C4FF"/></svg>`;
+}
+function svgSpeaker(muted){
+  return muted
+    ? `<svg viewBox="0 0 24 24" fill="none" stroke="#5A4038" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#FFE2C2"/><path d="M17 9l4 6M21 9l-4 6"/></svg>`
+    : `<svg viewBox="0 0 24 24" fill="none" stroke="#5A4038" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#FFE2C2"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>`;
+}
+function svgTarget(){
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="#5A4038" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9" fill="#FFF0B8"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="#5A4038"/></svg>`;
+}
+function svgCloud(x,y,s,delay){
+  return `<div class="cloud" style="left:${x};top:${y};transform:scale(${s});animation-delay:${delay}s"><svg width="150" height="70" viewBox="0 0 150 70"><path d="M28 58h92a22 22 0 000-44 30 30 0 00-57-4A24 24 0 0028 58z" fill="#fff" stroke="#F0D7C2" stroke-width="3"/></svg></div>`;
+}
+
+const CATS = [
+  {name:'苹果猫', fur:'#FF7B7B', stripe:'#E45E5E', ear:'#FFC2C2', key:'A', keycolor:'#FFD5D5'},
+  {name:'橘子猫', fur:'#FFA85C', stripe:'#E88B3F', ear:'#FFD9B3', key:'S', keycolor:'#FFE3C4'},
+  {name:'香蕉猫', fur:'#FFD65A', stripe:'#E8B93C', ear:'#FFF0B8', key:'D', keycolor:'#FFF0B8'},
+  {name:'薄荷猫', fur:'#7ED99A', stripe:'#5BBC7B', ear:'#C9F3D6', key:'F', keycolor:'#D2F5DC'},
+  {name:'蓝莓猫', fur:'#79C4FF', stripe:'#54A5E8', ear:'#C6E7FF', key:'J', keycolor:'#D3ECFF'},
+  {name:'葡萄猫', fur:'#C49BFF', stripe:'#A477E8', ear:'#E4D1FF', key:'K', keycolor:'#E7DAFF'},
+  {name:'彩虹猫', fur:'#FFC93C', stripe:'#FFF3E3', ear:'#FFE2EC', key:'SPACE', keycolor:'#FFE9F6', rainbow:true}
+];
+const CAT_BY_KEY = Object.fromEntries(CATS.map((c,i)=>[c.key,i]));
+
+function kittenSVG(cat, avatar=false){
+  const rid = 'rg' + (++svgUid);
+  const fur = cat.rainbow ? `url(#${rid})` : cat.fur;
+  const {stripe,ear} = cat;
+  const defs = cat.rainbow ? `<defs><linearGradient id="${rid}" x1="0" y1="0" x2="1" y2="1">${RAINBOW_STOPS}</linearGradient></defs>` : '';
+  const sparkles = cat.rainbow ? `<g fill="#FFF7D6" stroke="#5A4038" stroke-width="1.2">
+      <path d="M14 18 l2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2z"/>
+      <path d="M106 20 l1.5 3 3 1.5 -3 1.5 -1.5 3 -1.5 -3 -3 -1.5 3 -1.5z"/>
+    </g>` : '';
+  const head = `
+    <g class="ears">
+      <path d="M26 40 L22 10 Q21 4 28 8 L48 24 Z" fill="${fur}" stroke="#5A4038" stroke-width="3.4" stroke-linejoin="round"/>
+      <path d="M31 33 L29 17 L41 26 Z" fill="${ear}"/>
+      <path d="M94 40 L98 10 Q99 4 92 8 L72 24 Z" fill="${fur}" stroke="#5A4038" stroke-width="3.4" stroke-linejoin="round"/>
+      <path d="M89 33 L91 17 L79 26 Z" fill="${ear}"/>
+    </g>
+    <circle cx="60" cy="54" r="36" fill="${fur}" stroke="#5A4038" stroke-width="3.4"/>
+    <path d="M48 22 q3 8 1 12 M60 19 v13 M72 22 q-3 8 -1 12" stroke="${stripe}" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+    <g class="eyes">
+      <ellipse cx="46" cy="52" rx="5.6" ry="7.2" fill="#4A322D"/>
+      <ellipse cx="74" cy="52" rx="5.6" ry="7.2" fill="#4A322D"/>
+      <circle cx="44.2" cy="49.4" r="2.1" fill="#fff"/>
+      <circle cx="72.2" cy="49.4" r="2.1" fill="#fff"/>
+      <circle cx="47.8" cy="55" r="1" fill="#fff"/>
+      <circle cx="75.8" cy="55" r="1" fill="#fff"/>
+    </g>
+    <ellipse cx="35" cy="64" rx="6.5" ry="4" fill="#FF9EA8" opacity=".72"/>
+    <ellipse cx="85" cy="64" rx="6.5" ry="4" fill="#FF9EA8" opacity=".72"/>
+    <path d="M56 62 h8 l-4 4.5 z" fill="#FF8FA0" stroke="#5A4038" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M60 66.5 q-4 6 -9 1 M60 66.5 q4 6 9 1" stroke="#5A4038" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    <path d="M28 58 l-13 -3 M28 65 l-13 2 M30 72 l-12 7 M92 58 l13 -3 M92 65 l13 2 M90 72 l12 7" stroke="#5A4038" stroke-width="2.1" stroke-linecap="round"/>
+  `;
+  if(avatar){
+    return `<svg viewBox="8 2 104 94">${defs}${sparkles}${head}</svg>`;
+  }
+  return `<svg viewBox="0 0 120 132">${defs}${sparkles}
+    <path class="tail" d="M88 104 q24 6 22 -13 q-1 -12 -11 -10" fill="none" stroke="#5A4038" stroke-width="12" stroke-linecap="round"/>
+    <path class="tail" d="M88 104 q24 6 22 -13 q-1 -12 -11 -10" fill="none" stroke="${fur}" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="60" cy="99" rx="30" ry="27" fill="${fur}" stroke="#5A4038" stroke-width="3.4"/>
+    <ellipse cx="60" cy="104" rx="18" ry="17" fill="#FFF3E3" opacity=".85"/>
+    <ellipse cx="45" cy="122" rx="10" ry="7" fill="${fur}" stroke="#5A4038" stroke-width="3.2"/>
+    <ellipse cx="75" cy="122" rx="10" ry="7" fill="${fur}" stroke="#5A4038" stroke-width="3.2"/>
+    <path d="M32 86 q-8 6 -5 14 M88 86 q8 6 5 14" stroke="${stripe}" stroke-width="4" stroke-linecap="round" fill="none"/>
+    ${head}
+    <path d="M44 80 q16 7 32 0" stroke="#5A4038" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    <circle cx="60" cy="84" r="5" fill="#FFD24C" stroke="#5A4038" stroke-width="2.2"/>
+  </svg>`;
+}
+
+/* ================= 音效（Web Audio 合成） ================= */
+let ac = null, muted = false;
+function getAC(){
+  if(muted) return null;
+  if(!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  if(ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function tone(freq, dur=.32, vol=.16, type='sine', delay=0, slideTo=null){
+  const c = getAC(); if(!c) return;
+  const t = c.currentTime + delay;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq,t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+.014);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(t); o.stop(t+dur+.02);
+}
+const SCALE = [261.63,293.66,329.63,392.00,440.00,523.25,587.33,659.25,783.99,880.00];
+function playKeySound(key){
+  const idx = key.split('').reduce((a,ch)=>a+ch.charCodeAt(0),0) % SCALE.length;
+  const f = SCALE[idx];
+  tone(f,.38,.17,'sine');
+  tone(f*2,.22,.05,'triangle');
+  tone(f*3,.12,.018,'sine');
+}
+function playMeow(){
+  tone(620,.26,.14,'sine',0,880);
+  tone(880,.24,.10,'triangle',.2,480);
+}
+function playCheer(){
+  [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,.28,.15,'sine',i*.085));
+}
+function playSoft(){
+  tone(392,.2,.10,'sine');
+  tone(523.25,.22,.08,'sine',.06);
+}
+
+/* ================= 键盘布局 ================= */
+const ROWS = [
+  [{k:'1'},{k:'2'},{k:'3'},{k:'4'},{k:'5'},{k:'6'},{k:'7'},{k:'8'},{k:'9'},{k:'0'},{k:'⌫',w:1.6,act:'back'}],
+  [{k:'Q'},{k:'W'},{k:'E'},{k:'R'},{k:'T'},{k:'Y'},{k:'U'},{k:'I'},{k:'O'},{k:'P'}],
+  [{k:'A'},{k:'S'},{k:'D'},{k:'F'},{k:'G'},{k:'H'},{k:'J'},{k:'K'},{k:'L'},{k:'↵',w:1.6,act:'enter'}],
+  [{k:'⇧',w:1.4,act:'shift'},{k:'Z'},{k:'X'},{k:'C'},{k:'V'},{k:'B'},{k:'N'},{k:'M'},{k:','},{k:'.'},{k:'⇧',w:1.4,act:'shift'}],
+  [{k:'SPACE',w:7.2,act:'space',label:'喵 ~'}]
+];
+const keyEls = new Map();
+const KEY_COLORS = ['#FFD5D5','#FFE3C4','#FFF0B8','#D2F5DC','#D3ECFF','#E7DAFF','#F6D8FF'];
+
+function buildKeyboard(){
+  const kb = document.getElementById('keyboard');
+  kb.innerHTML = '';
+  ROWS.forEach(row=>{
+    const r = document.createElement('div'); r.className='krow';
+    row.forEach(def=>{
+      const b = document.createElement('button');
+      b.type='button'; b.className='key';
+      if(def.act) b.classList.add('special');
+      if(def.act==='space') b.classList.add('space');
+      b.style.setProperty('--w', def.w || 1);
+      b.dataset.key = def.k;
+      if(def.act) b.dataset.act = def.act;
+      b.textContent = def.label || def.k;
+      if(def.k in CAT_BY_KEY){
+        const ci = CAT_BY_KEY[def.k];
+        const paw = document.createElement('span');
+        paw.className='paw'; paw.innerHTML = svgPaw(CATS[ci].fur, !!CATS[ci].rainbow);
+        b.appendChild(paw);
+      }
+      b.addEventListener('click',()=>onKey(def.k,b));
+      r.appendChild(b);
+      if(!keyEls.has(def.k)) keyEls.set(def.k,b);
+    });
+    kb.appendChild(r);
+  });
+}
+
+/* ================= 装饰与界面初始化 ================= */
+function initDeco(){
+  const d = document.getElementById('bgDeco');
+  d.innerHTML =
+    svgCloud('3%','7%',1,.2) + svgCloud('76%','12%',.85,2.4) + svgCloud('42%','30%',.65,4.1) +
+    `<div class="doodle" style="left:8%;top:44%">${svgPaw('#F4C7A8')}</div>` +
+    `<div class="doodle" style="left:90%;top:58%;animation-delay:1.5s">${svgStar('#FBD89A')}</div>` +
+    `<div class="doodle" style="left:15%;top:72%;animation-delay:2.8s">${svgPaw('#F4C7A8')}</div>`;
+  document.getElementById('brandBadge').innerHTML = svgPaw('#FF8F8F');
+  document.getElementById('starIcon').innerHTML = svgStar();
+}
+
+let activeCat = 0;
+let mode = 'free'; // free | find | party
+let stars = 0;
+let challenge = null;
+let soundOn = true;
+
+function buildPicker(){
+  const p = document.getElementById('picker');
+  p.innerHTML='';
+  CATS.forEach((c,i)=>{
+    const b = document.createElement('button');
+    b.type='button'; b.className='cat-card' + (i===activeCat?' active':'') + (c.rainbow?' rainbow':'');
+    b.style.setProperty('--card', c.rainbow ? '#FFD65A' : c.fur);
+    b.innerHTML = `<span class="cat-key">${c.rainbow?'★':c.key}</span><span class="cat-avatar">${kittenSVG(c,true)}</span><span class="cat-name">${c.name}</span>`;
+    b.addEventListener('click',()=>onCat(i,b));
+    p.appendChild(b);
+  });
+}
+function refreshPicker(){
+  [...document.querySelectorAll('.cat-card')].forEach((el,i)=>el.classList.toggle('active',i===activeCat));
+}
+
+const kitten = document.getElementById('kitten');
+const kittenInner = document.getElementById('kittenInner');
+const catRain = document.getElementById('catRain');
+function setKittenColor(i){
+  activeCat = i;
+  kittenInner.innerHTML = kittenSVG(CATS[i]);
+  refreshPicker();
+}
+
+const MODES = [
+  {id:'free', label:'自由玩', icon:()=>svgPaw('#FF9A7B')},
+  {id:'find', label:'找一找', icon:svgTarget},
+  {id:'party', label:'一起跳', icon:svgRainbow, cls:'rainbow'}
+];
+const modeGroup = document.getElementById('modeGroup');
+const soundBtn = document.getElementById('soundBtn');
+function buildModes(){
+  modeGroup.innerHTML='';
+  MODES.forEach(m=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='mode-btn'+(m.cls?' '+m.cls:'')+(mode===m.id?' on':'');
+    b.dataset.mode=m.id;
+    b.innerHTML=m.icon()+`<span>${m.label}</span>`;
+    b.addEventListener('click',()=>setMode(m.id));
+    modeGroup.appendChild(b);
+  });
+}
+function renderControls(){
+  soundBtn.innerHTML = svgSpeaker(!soundOn);
+}
+function setMode(m){
+  if(mode===m) return;
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+  clearTimeout(partyTimer); clearTimeout(successTimer);
+  partyToken++;
+  document.querySelectorAll('.key.pressed').forEach(k=>k.classList.remove('pressed','rainbow-pressed'));
+  catRain.innerHTML='';
+  kitten.classList.toggle('party-hidden', m==='party');
+  renderPrompt();
+  if(m==='party') partyRound();
+  else if(!jumping) setPos(homePos());
+  playSoft();
+}
+soundBtn.addEventListener('click',()=>{
+  soundOn = !soundOn; muted = !soundOn;
+  renderControls();
+  if(soundOn) playSoft();
+});
+
+/* ================= 提示与找一找 ================= */
+function renderPrompt(){
+  const box = document.getElementById('prompt');
+  if(mode==='free'){
+    box.innerHTML = `<div class="prompt-text">${svgPaw('#FF9A7B')}<span>点一只小猫咪，或者点键盘上的键</span></div>`;
+    document.querySelectorAll('.key.hint').forEach(k=>k.classList.remove('hint'));
+    return;
+  }
+  if(mode==='party'){
+    box.innerHTML = `<div class="prompt-text">${svgPaw('#FFC93C',true)}<span>好多小猫一起跳下来！点一下再跳一次</span></div>`;
+    document.querySelectorAll('.key.hint').forEach(k=>k.classList.remove('hint'));
+    return;
+  }
+  if(!challenge) newChallenge();
+  const c = CATS[challenge];
+  box.innerHTML = `<div class="challenge-card" id="challengeCard">
+      <span class="challenge-label">帮小猫找到它的键</span>
+      <span class="challenge-cat">${kittenSVG(c,true)}</span>
+      <span class="challenge-arrow">→</span>
+      <span class="challenge-key">${c.key}<span class="paw">${svgPaw(c.fur)}</span></span>
+    </div>`;
+  document.querySelectorAll('.key.hint').forEach(k=>k.classList.remove('hint'));
+  const targetKey = keyEls.get(c.key);
+  if(targetKey) targetKey.classList.add('hint');
+}
+function newChallenge(){
+  challenge = Math.floor(Math.random()*6); // 彩虹猫专用于「一起跳」
+  renderPrompt();
+}
+
+/* ================= 小猫动作：就在键盘前面，跳起来摁键 ================= */
+const stage = document.getElementById('stage');
+const playZone = document.getElementById('playZone');
+let animId = 0;
+let currentPos = null;
+let jumping = false;
+
+function homePos(){
+  const z = playZone.getBoundingClientRect();
+  return {x: z.width/2 - kitten.offsetWidth/2, y: z.height - kitten.offsetHeight + 10};
+}
+function nowPos(){
+  if(currentPos) return currentPos;
+  return homePos();
+}
+function setPos(p, sx=1, sy=1, rot=0){
+  currentPos = {x:p.x,y:p.y};
+  kitten.style.transform = `translate(${p.x}px,${p.y}px) scale(${sx},${sy}) rotate(${rot}deg)`;
+}
+function easeOut(t){ return 1 - Math.pow(1-t,3); }
+function easeInOut(t){ return t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2; }
+
+function glide(from, to, dur, arc, tilt, token){
+  return new Promise(resolve=>{
+    const t0 = performance.now();
+    function frame(now){
+      if(token!==animId) return resolve(false);
+      const t = Math.min(1,(now-t0)/(dur*1000));
+      const e = easeInOut(t);
+      const x = from.x + (to.x-from.x)*e;
+      const y = from.y + (to.y-from.y)*e - Math.sin(Math.PI*t)*arc;
+      const squash = Math.sin(Math.PI*t)*.06;
+      const rot = tilt ? Math.sin(Math.PI*2*t)*5 : 0;
+      setPos({x,y}, 1-squash*.5, 1+squash, rot);
+      if(t<1) requestAnimationFrame(frame); else resolve(true);
+    }
+    requestAnimationFrame(frame);
+  });
+}
+
+async function kittyPress(keyEl, colorIndex){
+  const id = ++animId;
+  const kRect = keyEl.getBoundingClientRect();
+  const zRect = playZone.getBoundingClientRect();
+  const kw = kitten.offsetWidth, kh = kitten.offsetHeight;
+
+  // 让小猫前爪（约在身高的 92% 处）正好落在键面中心
+  const keyCenterY = kRect.top - zRect.top + kRect.height/2;
+  const landX = kRect.left - zRect.left + kRect.width/2 - kw/2;
+  const landY = keyCenterY - kh*0.92;
+  const start = nowPos();
+  const home = homePos();
+
+  jumping = true;
+  kittenInner.classList.add('jumping');
+  setKittenColor(colorIndex);
+
+  // 第一步：沿键盘前面快速挪到目标键正前方
+  const ok1 = await glide(start,{x:landX,y:home.y},.16,18,true,id);
+  if(!ok1 || id!==animId) return;
+  // 第二步：跳起来，扑到键上
+  const ok2 = await glide({x:landX,y:home.y},{x:landX,y:landY},.24,56,false,id);
+  if(!ok2 || id!==animId) return;
+
+  keyEl.classList.add('pressed');
+  if(colorIndex===6) keyEl.classList.add('rainbow-pressed');
+  kittenInner.classList.add('squash');
+  playKeySound(keyEl.dataset.key);
+  if(keyEl.dataset.act==='space') playMeow();
+  impact(keyEl, colorIndex);
+  addStar(1);
+
+  await new Promise(r=>setTimeout(r,140));
+  if(id!==animId){ keyEl.classList.remove('pressed','rainbow-pressed'); return; }
+  keyEl.classList.remove('pressed','rainbow-pressed');
+  kittenInner.classList.remove('squash');
+
+  // 第三步：弹回键盘前面的家
+  const ok3 = await glide({x:landX,y:landY},{x:home.x,y:home.y},.34,54,true,id);
+  if(!ok3 || id!==animId) return;
+  jumping = false;
+  kittenInner.classList.remove('jumping');
+  setPos(home);
+}
+
+/* ================= 点击反馈：星星、泡泡、爪印 ================= */
+const fx = document.getElementById('fx');
+function impact(keyEl, colorIndex){
+  const zRect = playZone.getBoundingClientRect();
+  const kRect = keyEl.getBoundingClientRect();
+  const cx = kRect.left - zRect.left + kRect.width/2;
+  const cy = kRect.top - zRect.top + kRect.height/2;
+  const color = CATS[colorIndex].fur;
+  const count = keyEl.dataset.act==='space' ? 14 : 7;
+
+  for(let i=0;i<count;i++){
+    const s = document.createElement('div');
+    s.className='spark';
+    const ang = (-Math.PI) + (Math.PI * (i+.5)) / count + (Math.random()-.5)*.35;
+    const dist = 55 + Math.random()*65;
+    s.style.left = cx+'px'; s.style.top = cy+'px';
+    s.style.setProperty('--dx',Math.cos(ang)*dist+'px');
+    s.style.setProperty('--dy',Math.sin(ang)*dist - 24+'px');
+    s.style.setProperty('--rot',(Math.random()*360-180)+'deg');
+    s.style.setProperty('--sc',(.7+Math.random()*.7).toFixed(2));
+    s.innerHTML = i%2===0 ? svgStar(color) : svgPaw(CATS[(colorIndex+i)%CATS.length].fur);
+    s.firstElementChild.style.width = s.firstElementChild.style.height = (16+Math.random()*12)+'px';
+    fx.appendChild(s);
+    setTimeout(()=>s.remove(),900);
+  }
+  if(keyEl.dataset.act==='space'){
+    const label=document.createElement('div');
+    label.className='pop-label'; label.textContent='喵 ~ ~';
+    label.style.left=cx+'px'; label.style.top=(cy-30)+'px';
+    fx.appendChild(label); setTimeout(()=>label.remove(),950);
+    burstConfetti(24);
+    kittenInner.classList.add('happy');
+    setTimeout(()=>kittenInner.classList.remove('happy'),550);
+  }
+}
+function addStar(n){
+  stars+=n;
+  document.getElementById('starCount').textContent = stars;
+  const box=document.getElementById('starBox');
+  box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+  if(stars%10===0){ burstConfetti(40); playCheer(); }
+}
+function burstConfetti(n){
+  const box=document.getElementById('confetti');
+  const colors=['#FF7B7B','#FFA85C','#FFD65A','#7ED99A','#79C4FF','#C49BFF'];
+  for(let i=0;i<n;i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    p.style.left = Math.random()*100+'%';
+    p.style.background = colors[i%colors.length];
+    p.style.setProperty('--dur',(1.8+Math.random()*1.5)+'s');
+    p.style.setProperty('--rot',(Math.random()*720-360)+'deg');
+    p.style.animationDelay = (Math.random()*.35)+'s';
+    box.appendChild(p);
+    setTimeout(()=>p.remove(),3800);
+  }
+}
+
+/* ================= 一起跳：好多小猫从上面一块儿跳下来 ================= */
+let partyToken = 0, partyTimer = null;
+function partyRound(){
+  if(mode!=='party') return;
+  const token = ++partyToken;
+  clearTimeout(partyTimer);
+  catRain.innerHTML='';
+  document.querySelectorAll('.key.pressed').forEach(k=>k.classList.remove('pressed','rainbow-pressed'));
+  const zRect = playZone.getBoundingClientRect();
+  const small = window.innerWidth<=720;
+  const cw = small ? 84 : 98;
+  const ch = small ? 94 : 108;
+  let maxDelay = 0;
+
+  CATS.forEach((cat,i)=>{
+    const keyEl = keyEls.get(cat.key);
+    if(!keyEl) return;
+    const el = document.createElement('div');
+    el.className='rain-cat';
+    el.innerHTML = `<div class="kitten-inner">${kittenSVG(cat)}</div>`;
+    catRain.appendChild(el);
+    const kRect = keyEl.getBoundingClientRect();
+    const lx = kRect.left - zRect.left + kRect.width/2 - cw/2;
+    const ly = kRect.top - zRect.top + kRect.height/2 - ch*0.92;
+    const startX = lx + (i%2 ? 26 : -26) + (Math.random()-.5)*30;
+    const startY = -ch - 40 - Math.random()*60;
+    const tilt = (i%2 ? 1 : -1) * (9 + Math.random()*7);
+    const delay = i*55;
+    maxDelay = Math.max(maxDelay, delay);
+
+    el.animate([
+      {transform:`translate(${startX}px,${startY}px) rotate(${tilt}deg)`, offset:0},
+      {transform:`translate(${lx}px,${ly-78}px) rotate(${tilt*-0.25}deg)`, offset:.58},
+      {transform:`translate(${lx}px,${ly}px) scale(1.12,.86) rotate(0deg)`, offset:1}
+    ], {duration:430, delay, easing:'cubic-bezier(.25,.7,.35,1)', fill:'both'}).finished.then(()=>{
+      if(token!==partyToken || mode!=='party') return;
+      keyEl.classList.add('pressed');
+      if(cat.rainbow) keyEl.classList.add('rainbow-pressed');
+      playKeySound(keyEl.dataset.key);
+      if(cat.rainbow) playMeow();
+      impact(keyEl,i);
+      addStar(1);
+      setTimeout(()=>{
+        if(token!==partyToken || mode!=='party') return;
+        keyEl.classList.remove('pressed','rainbow-pressed');
+        el.animate([
+          {transform:`translate(${lx}px,${ly}px) scale(1.12,.86)`, offset:0},
+          {transform:`translate(${lx}px,${ly-55}px) scale(.95,1.06) rotate(${tilt}deg)`, offset:.38},
+          {transform:`translate(${lx + (i%2?34:-34)}px,${-ch-50}px) rotate(${tilt*1.4}deg)`, offset:1}
+        ], {duration:420, easing:'ease-in', fill:'forwards'}).finished.then(()=>{
+          if(token===partyToken) el.remove();
+        }).catch(()=>{});
+      },460);
+    }).catch(()=>{});
+  });
+  setTimeout(()=>{ if(token===partyToken && mode==='party'){ burstConfetti(30); playCheer(); } },580);
+  partyTimer = setTimeout(()=>{ if(token===partyToken && mode==='party') partyRound(); }, maxDelay+430+460+420+1400);
+}
+
+/* ================= 交互总控 ================= */
+function colorFor(key){
+  if(key in CAT_BY_KEY) return CAT_BY_KEY[key];
+  const n = key.split('').reduce((a,ch)=>a+ch.charCodeAt(0),0);
+  return n % 6;
+}
+function onCat(i, cardEl){
+  if(mode==='party'){ partyRound(); playSoft(); return; }
+  const c = CATS[i];
+  if(c.rainbow){ setMode('party'); return; } // 彩虹猫召集所有小猫一起跳
+  const keyEl = keyEls.get(c.key);
+  if(mode==='find'){
+    if(i===challenge){
+      success();
+    }else{
+      cardEl.classList.remove('shake'); void cardEl.offsetWidth; cardEl.classList.add('shake');
+      playSoft();
+      return;
+    }
+  }
+  if(keyEl) kittyPress(keyEl,i);
+}
+function onKey(key, keyEl){
+  if(mode==='party'){ partyRound(); playSoft(); return; }
+  const ci = colorFor(key);
+  if(mode==='find' && key in CAT_BY_KEY){
+    if(CAT_BY_KEY[key]===challenge) success();
+    else { playSoft(); return; }
+  }
+  kittyPress(keyEl,ci);
+}
+let successTimer = null;
+function success(){
+  playCheer(); addStar(2); burstConfetti(26);
+  const card = document.getElementById('challengeCard');
+  if(card){ card.classList.add('right'); }
+  document.querySelectorAll('.key.hint').forEach(k=>k.classList.remove('hint'));
+  clearTimeout(successTimer);
+  successTimer = setTimeout(()=>newChallenge(),1700);
+}
+
+/* 真实键盘也能玩：跟电脑键盘一模一样 */
+const MAP = {'Backspace':'⌫','Enter':'↵','Shift':'⇧',' ':'SPACE'};
+document.addEventListener('keydown',e=>{
+  if(e.repeat) return;
+  const key = MAP[e.key] || (e.key.length===1 ? e.key.toUpperCase() : null);
+  if(!key || !keyEls.has(key)) return;
+  if(key===' ' || key==='Backspace') e.preventDefault();
+  onKey(key,keyEls.get(key));
+});
+
+window.addEventListener('resize',()=>{ if(!jumping) setPos(homePos()); });
+
+/* 启动 */
+initDeco();
+buildKeyboard();
+buildModes();
+buildPicker();
+renderControls();
+setKittenColor(0);
+renderPrompt();
+requestAnimationFrame(()=>setPos(homePos()));
+</script>
+</body>
+</html>

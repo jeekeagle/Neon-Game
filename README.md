@@ -7,6 +7,7 @@
 | 游戏 | 说明 | 试玩 |
 |---|---|---|
 | 🐱 [cat-race](cat-race/) | 小猫咪魔法赛跑：6 只猫咪（含 3 只真猫头像）同场竞技，敲键盘字母随机触发彩虹风、闪电靴、冰淇淋雨等 12 种魔法，数字键 1-6 点名加油，全员奖状结算。面向 5 岁小朋友，支持触屏大按钮 | 打开 `cat-race/index.html` 即玩 |
+| 🐾 [kitty-keyboard](kitty-keyboard/) | 小猫咪键盘乐园：1 只小猫常驻键盘前，6 只颜色小猫 + 彩虹猫对应 A/S/D/F/J/K/空格键，点猫或敲实体键盘即跳起摁键；含自由玩、找一找、一起跳（群猫跳落）三种模式。面向 4 岁小朋友 | 打开 `kitty-keyboard/index.html` 即玩 |
 
 ## 说明
 
@@ -20,5 +21,7 @@ Neon-Game/
 ├── cat-race/        # 小猫咪魔法赛跑
 │   ├── index.html
 │   └── imgs/        # 猫咪头像
+├── kitty-keyboard/  # 小猫咪键盘乐园
+│   └── index.html
 └── README.md
 ```
