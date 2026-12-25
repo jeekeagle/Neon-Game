@@ -1,0 +1,9 @@
+{
+  "name": "miao-le-ge-miao",
+  "version": "1.0.0",
+  "private": true,
+  "description": "喵了个喵 · 微信小程序",
+  "dependencies": {
+    "@tencent-ai/workbuddy-analytics": "^0.1.3"
+  }
+}

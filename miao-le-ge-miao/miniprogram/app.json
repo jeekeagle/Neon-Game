@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "喵了个喵",
+    "navigationBarBackgroundColor": "#FFF6E6",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#FFF6E6",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

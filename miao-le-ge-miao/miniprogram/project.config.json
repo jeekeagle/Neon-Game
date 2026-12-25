@@ -1,0 +1,23 @@
+{
+  "description": "喵了个喵 · 给 5 岁小朋友的轻松三消",
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "folder",
+        "value": ".workbuddy"
+      }
+    ],
+    "include": []
+  },
+  "setting": {
+    "bundle": false,
+    "es6": true,
+    "minified": true,
+    "postcss": true,
+    "urlCheck": true
+  },
+  "compileType": "miniprogram",
+  "appid": "wx7592894223097fa3",
+  "projectname": "miao-le-ge-miao",
+  "miniprogramRoot": "./"
+}

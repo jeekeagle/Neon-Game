@@ -1,0 +1,318 @@
+<view class="app">
+  <!-- ================= 首页 ================= -->
+  <view class="screen home" wx:if="{{screen === 'home'}}">
+    <view class="round-btn home-sound" bindtap="onToggleSound" hover-class="btn-press">
+      <image class="icon-img" src="/assets/icons/{{soundOn ? 'soundOn' : 'soundOff'}}.png" />
+    </view>
+
+    <view class="brand">
+      <text class="brand-kicker">给 5 岁小朋友的轻松三消</text>
+      <image class="logo" src="{{home.logo}}" mode="widthFix" />
+      <view class="brand-sub">
+        <text>凑齐三张一样的</text>
+        <view class="brand-paw"></view>
+        <text>喵喵就消失啦</text>
+      </view>
+    </view>
+
+    <view class="home-scene">
+      <view class="scene-halo"></view>
+      <image class="scene-mascot" src="{{home.mascot}}" mode="aspectFit" />
+      <image class="hero-card hero-card-a" src="/assets/tiles/tile_yellow.png" mode="scaleToFill" />
+      <image class="hero-card hero-card-b" src="/assets/tiles/tile_orange.png" mode="scaleToFill" />
+      <image class="hero-card hero-card-c" src="/assets/tiles/tile_blue.png" mode="scaleToFill" />
+      <view class="scene-bubble {{home.bubbleAnim ? 'swap' : ''}}">{{home.bubble}}</view>
+    </view>
+
+    <view class="home-actions">
+      <view class="diff-picker">
+        <text class="diff-cap">难度</text>
+        <view
+          wx:for="{{home.diffChips}}"
+          wx:key="id"
+          class="diff-chip diff-{{item.id}} {{item.on ? 'is-on' : ''}}"
+          data-diff="{{item.id}}"
+          bindtap="onDiffTap"
+        >
+          <text class="diff-name">{{item.name}}</text>
+          <view class="diff-pips">
+            <view
+              wx:for="{{item.pips}}"
+              wx:for-item="pip"
+              wx:key="id"
+              class="diff-pip {{pip.fill ? 'is-fill' : ''}}"
+            ></view>
+          </view>
+        </view>
+      </view>
+
+      <view class="btn btn-primary btn-start" bindtap="onStartTap" hover-class="btn-press">
+        <image class="btn-paw" src="/assets/icons/paw_start.png" />
+        <text class="btn-label">{{home.startLabel}}</text>
+        <view class="btn-go"><view class="btn-go-arrow"></view></view>
+      </view>
+
+      <view class="level-picker">
+        <view
+          wx:for="{{home.levelChips}}"
+          wx:key="id"
+          class="level-chip chip-color-{{item.idx}} {{item.locked ? 'is-locked' : ''}} {{item.isNext ? 'is-next' : ''}} {{home.shakeChip === item.idx ? 'shake' : ''}}"
+          
+          data-level="{{item.idx}}"
+          bindtap="onLevelChipTap"
+        >
+          <view class="chip-top">
+            <view class="chip-num">
+              <image wx:if="{{item.locked}}" class="chip-lock-img" src="/assets/icons/lockSmall.png" />
+              <text wx:else>{{item.idx + 1}}</text>
+            </view>
+            <text class="chip-label">{{item.name}}</text>
+          </view>
+          <view wx:if="{{item.locked}}" class="chip-lock">
+            <image class="chip-lock-img tiny" src="/assets/icons/lockSmall.png" />
+            <text>未解锁</text>
+          </view>
+          <view wx:else class="chip-stars">
+            <image
+              wx:for="{{item.stars}}"
+              wx:for-item="st"
+              wx:key="id"
+              class="chip-star"
+              src="/assets/icons/{{st.full ? 'starFull' : 'starEmpty'}}.png"
+            />
+          </view>
+        </view>
+      </view>
+
+      <view class="home-note">
+        <view class="note-shield"><view class="note-check"></view></view>
+        <text class="home-note-text">{{home.diffDesc}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ================= 游戏页 ================= -->
+  <view class="screen game" wx:else>
+    <view class="game-top">
+      <view class="round-btn" bindtap="onHomeTap" hover-class="btn-press">
+        <image class="icon-img" src="/assets/icons/home.png" />
+      </view>
+      <view class="level-pill">
+        <view class="lvl-dot" style="background:{{game.levelDot}};"></view>
+        <text class="lvl-main">{{game.levelNum}}</text>
+        <text class="lvl-sub">{{game.levelName}}</text>
+      </view>
+      <view class="top-right">
+        <view class="round-btn" bindtap="onToggleSound" hover-class="btn-press">
+          <image class="icon-img" src="/assets/icons/{{soundOn ? 'soundOn' : 'soundOff'}}.png" />
+        </view>
+        <view class="round-btn" bindtap="onHelpTap" hover-class="btn-press">
+          <image class="icon-img" src="/assets/icons/help.png" />
+        </view>
+      </view>
+    </view>
+
+    <view class="coach">
+      <view class="coach-avatar {{game.coachReact}}">
+        <image class="coach-img" src="/assets/coach.png" mode="aspectFit" />
+      </view>
+      <view class="coach-bubble {{game.bubbleSwap ? 'swap' : ''}}">{{game.coachText}}</view>
+    </view>
+
+    <view class="board-wrap" id="boardWrap">
+      <view class="board-canvas {{game.hasHint ? 'has-hint' : ''}} {{game.shuffling ? 'is-shuffling' : ''}}">
+        <block wx:for="{{game.tiles}}" wx:key="id">
+          <view
+            wx:if="{{item.on}}"
+            class="tile {{item.free ? 'is-free' : ''}} {{item.blocked ? 'is-blocked' : ''}} {{item.hint ? 'is-hint' : ''}} {{item.shake ? 'is-shake' : ''}}"
+            style="{{item.style}}"
+            data-id="{{item.id}}"
+            catchtap="onTileTap"
+          >
+            <image class="tile-img {{item.blocked ? 'is-dim' : ''}}" src="/assets/tiles/tile_{{item.type}}.png" mode="scaleToFill" />
+            <view wx:if="{{item.blocked}}" class="tile-veil">
+              <image class="tile-lock" src="/assets/icons/lock_veil.png" />
+            </view>
+            <image wx:if="{{item.hint}}" class="tile-hand" src="/assets/icons/hand.png" />
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <view class="tray-zone {{game.tray.warn ? 'is-warn' : ''}}">
+      <view class="tray-wrap" style="width:{{game.tray.w}}px;height:{{game.tray.h}}px;">
+        <view class="tray-inner {{game.tray.shake ? 'shake' : ''}}" style="width:{{game.tray.innerW}}px;height:{{game.tray.innerH}}px;">
+          <view class="tray-slots">
+            <view wx:for="{{game.tray.slots}}" wx:key="id" class="tray-slot" style="{{item.style}}">
+              <image class="slot-paw" src="/assets/icons/slot_paw.png" />
+            </view>
+          </view>
+          <view class="tray-cards">
+            <view
+              wx:for="{{game.tray.cards}}"
+              wx:key="id"
+              class="tray-card {{item.entering ? 'tray-enter' : ''}} {{item.clearing ? 'is-clearing' : ''}}"
+              style="{{item.style}}"
+            >
+              <image class="mini-img" src="/assets/mini/mini_{{item.type}}.png" mode="scaleToFill" />
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="tools">
+      <view
+        class="tool tool-hint {{game.hintDisabled ? 'is-disabled' : ''}} {{game.hintEmpty ? 'is-empty' : ''}} {{game.hintShake ? 'shake' : ''}}"
+        bindtap="onHintTap"
+        hover-class="tool-press"
+      >
+        <view class="tool-badge" wx:if="{{!game.hintHidden}}">{{game.hintBadge}}</view>
+        <image class="tool-icon" src="/assets/icons/tool_hint.png" />
+        <text class="tool-text">提示</text>
+      </view>
+      <view
+        class="tool tool-undo {{game.undoDisabled ? 'is-disabled' : ''}}"
+        bindtap="onUndoTap"
+        hover-class="tool-press"
+      >
+        <image class="tool-icon" src="/assets/icons/tool_undo.png" />
+        <text class="tool-text">悔一步</text>
+      </view>
+      <view
+        class="tool tool-shuffle {{game.shuffleDisabled ? 'is-disabled' : ''}} {{game.shuffleEmpty ? 'is-empty' : ''}} {{game.shuffleShake ? 'shake' : ''}}"
+        bindtap="onShuffleTap"
+        hover-class="tool-press"
+      >
+        <view class="tool-badge">{{game.shuffleBadge}}</view>
+        <image class="tool-icon" src="/assets/icons/tool_shuffle.png" />
+        <text class="tool-text">洗牌</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ================= 弹层 ================= -->
+  <view class="overlay" wx:if="{{overlay}}" catchtouchmove="noop">
+    <view class="overlay-backdrop" bindtap="onBackdropTap"></view>
+    <view class="overlay-card {{overlay.type === 'help' ? 'is-help' : ''}}">
+      <block wx:if="{{overlay.type === 'complete'}}">
+        <image class="ov-mascot" src="/assets/mascot_joy.png" mode="aspectFit" />
+        <view class="ov-stars">
+          <image class="ov-star s1" src="/assets/icons/starBig.png" />
+          <image class="ov-star s2" src="/assets/icons/starBig.png" />
+          <image class="ov-star s3" src="/assets/icons/starBig.png" />
+        </view>
+        <view class="ov-title">{{overlay.title}}</view>
+        <view class="ov-sub">{{overlay.sub}}</view>
+        <view class="ov-stats">
+          <text>{{overlay.statMoves}}</text>
+          <view class="ov-stats-dot"></view>
+          <text>{{overlay.statGroups}}</text>
+        </view>
+        <view class="ov-actions">
+          <block wx:if="{{!overlay.isFinal}}">
+            <view class="btn btn-primary btn-ov" data-action="next" bindtap="onOverlayAction" hover-class="btn-press">
+              <text class="btn-label">下一关</text>
+            </view>
+            <view class="ov-row">
+              <view class="btn btn-ghost" data-action="replay" bindtap="onOverlayAction" hover-class="btn-press">
+                <text class="btn-label">再玩一次</text>
+              </view>
+              <view class="btn btn-ghost" data-action="home" bindtap="onOverlayAction" hover-class="btn-press">
+                <text class="btn-label">回首页</text>
+              </view>
+            </view>
+          </block>
+          <block wx:else>
+            <view class="btn btn-primary btn-ov" data-action="home" bindtap="onOverlayAction" hover-class="btn-press">
+              <text class="btn-label">回首页</text>
+            </view>
+            <view class="ov-row">
+              <view class="btn btn-ghost" data-action="replay-first" bindtap="onOverlayAction" hover-class="btn-press">
+                <text class="btn-label">三关再玩一遍</text>
+              </view>
+            </view>
+          </block>
+        </view>
+      </block>
+
+      <block wx:elif="{{overlay.type === 'dead'}}">
+        <image class="ov-mascot is-small" src="/assets/mascot_idle.png" mode="aspectFit" />
+        <view class="ov-title">盘子装满啦！</view>
+        <view class="ov-sub">没关系，把刚才的卡片退回去一张，再看看有没有能凑成三张的～</view>
+        <view class="ov-actions">
+          <view class="btn btn-primary btn-ov" data-action="{{overlay.primaryAction}}" bindtap="onOverlayAction" hover-class="btn-press">
+            <text class="btn-label">{{overlay.primaryLabel}}</text>
+          </view>
+          <view class="ov-row">
+            <view class="btn btn-ghost" data-action="dead-restart" bindtap="onOverlayAction" hover-class="btn-press">
+              <text class="btn-label">重玩本关</text>
+            </view>
+            <view class="btn btn-ghost" data-action="home" bindtap="onOverlayAction" hover-class="btn-press">
+              <text class="btn-label">回首页</text>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <block wx:else>
+        <view class="help-head">
+          <text class="help-title">怎么玩？</text>
+          <view class="help-close" data-action="help-close" bindtap="onOverlayAction">×</view>
+        </view>
+        <view class="help-steps">
+          <view class="help-step">
+            <view class="help-num num-1">1</view>
+            <view class="help-demo">
+              <image class="help-mini is-back" src="/assets/mini/mini_blue.png" />
+              <image class="help-mini is-front" src="/assets/mini/mini_orange.png" />
+            </view>
+            <view class="help-text">
+              <text class="help-b">点亮亮的喵卡</text>
+              <text class="help-p">亮亮的是最上面，可以点；变暗的被压住了，还不能点。</text>
+            </view>
+          </view>
+          <view class="help-step">
+            <view class="help-num num-2">2</view>
+            <view class="help-demo">
+              <image class="help-mini help-overlap first tilt-l" src="/assets/mini/mini_pink.png" />
+              <image class="help-mini help-overlap tilt-c" src="/assets/mini/mini_pink.png" />
+              <image class="help-mini help-overlap tilt-r" src="/assets/mini/mini_pink.png" />
+            </view>
+            <view class="help-text">
+              <text class="help-b">凑够 3 张一样的</text>
+              <text class="help-p">点进下面的小盘子，同款凑够 3 张就会“啵”地消失。</text>
+            </view>
+          </view>
+          <view class="help-step">
+            <view class="help-num num-3">3</view>
+            <view class="help-demo">
+              <view class="help-tray">
+                <view class="help-cell fill-a"></view>
+                <view class="help-cell fill-b"></view>
+                <view class="help-cell fill-b"></view>
+                <view class="help-cell fill-c"></view>
+                <view class="help-cell fill-d"></view>
+                <view class="help-cell"></view>
+                <view class="help-cell"></view>
+                <view class="help-cell"></view>
+              </view>
+            </view>
+            <view class="help-text">
+              <text class="help-b">小盘子有 8 格</text>
+              <text class="help-p">快放满时，点下面的“提示”“悔一步”“洗牌”帮帮忙。</text>
+            </view>
+          </view>
+        </view>
+        <view class="btn btn-primary btn-ov" data-action="help-close" bindtap="onOverlayAction" hover-class="btn-press">
+          <text class="btn-label">知道啦</text>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <!-- 彩带 -->
+  <view class="confetti-layer" wx:if="{{confetti.length}}">
+    <view wx:for="{{confetti}}" wx:key="id" class="confetti" style="{{item.style}}"></view>
+  </view>
+</view>
