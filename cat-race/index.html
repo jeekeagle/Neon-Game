@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>小猫咪魔法赛跑 🐱</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; overflow:hidden; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+  body {
+    background: linear-gradient(180deg,#8fd3ff 0%,#bfe9ff 45%,#fff3c9 100%);
+    user-select:none; touch-action:manipulation;
+  }
+  #stage { position:relative; width:100%; height:100%; display:flex; flex-direction:column; }
+
+  /* ---------- 天空装饰 ---------- */
+  .cloud { position:absolute; font-size:52px; opacity:.9; animation:drift linear infinite; z-index:1; }
+  @keyframes drift { from{ transform:translateX(-120px);} to{ transform:translateX(110vw);} }
+  .sun { position:absolute; top:8px; right:12px; font-size:56px; animation:spinSun 14s linear infinite; z-index:1; }
+  @keyframes spinSun { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+
+  /* ---------- 顶部标题 ---------- */
+  #topbar { z-index:5; text-align:center; padding:10px 8px 2px; }
+  #topbar h1 {
+    display:inline-block; font-size:clamp(22px,4.5vw,36px); color:#fff;
+    background:#ff7eb3; padding:6px 26px; border-radius:999px;
+    box-shadow:0 4px 0 #d94f83; letter-spacing:2px;
+  }
+
+  /* ---------- 魔法广播 ---------- */
+  #announce {
+    z-index:6; margin:8px auto 0; min-height:44px; max-width:92%;
+    background:#fff; border:3px solid #ffb703; border-radius:18px;
+    padding:6px 18px; font-size:clamp(15px,2.6vw,22px); font-weight:bold; color:#5a3b8f;
+    box-shadow:0 4px 10px rgba(0,0,0,.12);
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    transition:transform .15s;
+  }
+  #announce.pop { animation:pop .35s; }
+  @keyframes pop { 0%{transform:scale(.7);} 60%{transform:scale(1.15);} 100%{transform:scale(1);} }
+
+  /* ---------- 赛道 ---------- */
+  #track { flex:1; position:relative; margin:10px 0 0; padding:4px 0 0; overflow:hidden; z-index:2; }
+  .lane {
+    position:relative; height:15.5%; margin:1.2% 0;
+    background:#c8f0a8; border-radius:16px;
+    box-shadow:inset 0 3px 0 #a8dc85;
+  }
+  .lane:nth-child(even){ background:#bdeaa0; }
+  .lane .lanebg { position:absolute; inset:0; border-radius:16px; overflow:hidden; pointer-events:none; }
+  .lane .stripe { position:absolute; top:0; bottom:0; width:34px;
+    background:repeating-linear-gradient(90deg,#ffffff55 0 14px,transparent 14px 34px);
+    animation:laneMove 1.2s linear infinite; opacity:.6; }
+  @keyframes laneMove { from{background-position-x:0;} to{background-position-x:34px;} }
+
+  .finishline {
+    position:absolute; top:0; bottom:0; right:4%; width:10px; z-index:3;
+    background:repeating-linear-gradient(180deg,#333 0 10px,#fff 10px 20px);
+    border-radius:4px;
+  }
+  .finishflag { position:absolute; top:-2px; right:1.5%; font-size:34px; z-index:4; }
+
+  /* ---------- 猫咪 ---------- */
+  .cat {
+    position:absolute; left:0; top:50%; transform:translateY(-50%);
+    display:flex; align-items:center; gap:4px;
+    transition:none; will-change:left; z-index:5;
+  }
+  .cat .body {
+    font-size:clamp(26px,4.2vw,40px);
+    filter:drop-shadow(0 3px 2px rgba(0,0,0,.2));
+    animation:run .5s ease-in-out infinite alternate;
+  }
+  @keyframes run { from{transform:translateY(0) rotate(-3deg);} to{transform:translateY(-5px) rotate(3deg);} }
+  .cat.sleeping .body { animation:none; transform:rotate(0); filter:grayscale(.3); }
+  .cat .name {
+    background:#fff; border-radius:10px; padding:1px 8px;
+    font-size:clamp(11px,1.6vw,15px); font-weight:bold; color:#444;
+    box-shadow:0 2px 4px rgba(0,0,0,.15); white-space:nowrap;
+  }
+  .cat .fx { position:absolute; top:-4px; left:50%; font-size:22px; transform:translateX(-50%); z-index:9; }
+  /* 真猫照片头像 */
+  .cat img.avatar {
+    width:clamp(36px,5.2vw,50px); height:clamp(36px,5.2vw,50px);
+    border-radius:50%; object-fit:cover;
+    border:3px solid #fff; box-shadow:0 3px 6px rgba(0,0,0,.25);
+    background:#fff;
+  }
+  .mini-badge { border-radius:50%; object-fit:cover; border:2px solid #fff;
+    vertical-align:middle; margin-right:2px; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+  /* 照片头像的彩虹特效：只发光，不做变色滤镜 */
+  .cat.imgcat.rainbow img.avatar { animation:glow .3s linear infinite; }
+  @keyframes glow {
+    0%,100%{ box-shadow:0 0 10px 4px #ff5aa5; }
+    50%{ box-shadow:0 0 14px 7px #ffd75a; }
+  }
+  .cat.imgcat.rocket img.avatar { animation:zoom .2s linear infinite alternate; }
+  .cat.rainbow .body { animation:rainbowShake .25s linear infinite, run .4s ease-in-out infinite alternate; }
+  @keyframes rainbowShake {
+    0%{filter:hue-rotate(0deg) drop-shadow(0 0 6px #ff5aa5);}
+    33%{filter:hue-rotate(120deg) drop-shadow(0 0 6px #ffd75a);}
+    66%{filter:hue-rotate(240deg) drop-shadow(0 0 6px #5ab3ff);}
+    100%{filter:hue-rotate(360deg) drop-shadow(0 0 6px #ff5aa5);}
+  }
+  .cat.rocket .body { animation:zoom .2s linear infinite alternate, run .3s ease-in-out infinite alternate; }
+  @keyframes zoom { from{transform:scale(1);} to{transform:scale(1.25);} }
+  .cat .trail { position:absolute; left:-6px; top:50%; font-size:20px; transform:translateY(-50%); opacity:.85; }
+
+  /* 飘浮小表情 */
+  .float-emoji {
+    position:absolute; z-index:8; font-size:26px; pointer-events:none;
+    animation:floatUp 1.4s ease-out forwards;
+  }
+  @keyframes floatUp {
+    from{ transform:translateY(0) scale(.8); opacity:1;}
+    to{ transform:translateY(-70px) scale(1.4); opacity:0;}
+  }
+
+  /* ---------- 魔法按钮区 ---------- */
+  #magicbar {
+    z-index:6; padding:8px 6px 12px; text-align:center;
+    background:linear-gradient(180deg,#ffffffcc,#ffffff);
+    border-top:3px solid #ffd166;
+  }
+  #magicbar .hint { font-size:clamp(13px,2vw,17px); color:#8a5dbf; font-weight:bold; margin-bottom:6px; }
+  #magicbtns { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  .magicbtn {
+    border:none; cursor:pointer; border-radius:16px;
+    width:clamp(70px,11vw,110px); padding:8px 2px 6px;
+    font-family:inherit; font-weight:bold;
+    font-size:clamp(12px,1.8vw,16px); color:#fff;
+    box-shadow:0 4px 0 rgba(0,0,0,.18);
+    transition:transform .1s;
+  }
+  .magicbtn .big { display:block; font-size:clamp(22px,3.4vw,32px); margin-bottom:2px; }
+  .magicbtn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.18); }
+
+  /* ---------- 结算面板 ---------- */
+  #overlay {
+    position:fixed; inset:0; z-index:50; display:none;
+    align-items:center; justify-content:center;
+    background:rgba(90,60,140,.55);
+  }
+  #overlay.show { display:flex; }
+  #result {
+    background:#fff; border-radius:26px; padding:24px 30px;
+    width:min(92vw,520px); max-height:88vh; overflow:auto;
+    text-align:center; box-shadow:0 10px 40px rgba(0,0,0,.3);
+    animation:pop .4s;
+  }
+  #result h2 { font-size:30px; color:#ff7eb3; margin-bottom:4px; }
+  #result .sub { color:#999; font-size:15px; margin-bottom:12px; }
+  .award {
+    display:flex; align-items:center; gap:10px; text-align:left;
+    background:#fff6e0; border-radius:14px; padding:8px 14px; margin:6px 0;
+    font-size:17px; font-weight:bold; color:#5a3b8f;
+    animation:slideIn .4s backwards;
+  }
+  .award .medal { font-size:26px; }
+  .award:nth-child(odd){ background:#eaf7ff; }
+  @keyframes slideIn { from{ transform:translateX(40px); opacity:0;} to{ transform:none; opacity:1;} }
+  #again {
+    margin-top:14px; border:none; cursor:pointer;
+    background:#ff7eb3; color:#fff; font-size:22px; font-weight:bold;
+    padding:12px 40px; border-radius:999px; box-shadow:0 5px 0 #d94f83;
+    font-family:inherit;
+  }
+  #again:active { transform:translateY(4px); box-shadow:0 1px 0 #d94f83; }
+
+  /* 满屏撒花 */
+  .confetti {
+    position:fixed; top:-20px; z-index:60; font-size:24px; pointer-events:none;
+    animation:fall linear forwards;
+  }
+  @keyframes fall { to{ transform:translateY(110vh) rotate(720deg); } }
+
+  /* 全屏天气特效 */
+  #weather { position:fixed; inset:0; z-index:7; pointer-events:none; overflow:hidden; }
+  .w-item { position:absolute; font-size:26px; animation:wfall 2.2s linear forwards; }
+  @keyframes wfall { from{transform:translateY(-30px) rotate(0);} to{transform:translateY(105vh) rotate(360deg); opacity:.7;} }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="sun">🌞</div>
+  <div class="cloud" style="top:4%; animation-duration:38s;">☁️</div>
+  <div class="cloud" style="top:16%; animation-duration:55s; animation-delay:-20s;">☁️</div>
+  <div class="cloud" style="top:30%; font-size:36px; animation-duration:46s; animation-delay:-8s;">☁️</div>
+
+  <div id="topbar"><h1>🐱 小猫咪魔法赛跑 🐱</h1></div>
+  <div id="announce">👋 按下面的魔法按钮，或敲键盘上任意字母键！</div>
+
+  <div id="track"></div>
+
+  <div id="magicbar">
+    <div class="hint">👇 点魔法按钮，或者按键盘字母键 A B C D…每个字都不一样哦！</div>
+    <div id="magicbtns"></div>
+  </div>
+</div>
+
+<div id="weather"></div>
+
+<div id="overlay">
+  <div id="result">
+    <h2 id="winTitle">🏆</h2>
+    <div class="sub">比赛结束！每只小猫都拿到了闪闪的奖状 ✨</div>
+    <div id="awards"></div>
+    <button id="again">🔄 再跑一次！</button>
+  </div>
+</div>
+
+<script>
+/* =============== 小猫咪名单 =============== */
+const CATS = [
+  { name:"白猫",  emoji:"🐱", color:"#8fb3ff", award:"雪白雪白小天使，跑得又稳又漂亮" },
+  { name:"奶糖",  emoji:"🐈", color:"#ffb3d9", img:"imgs/naitang.png",  award:"甜甜的奶糖，一路上笑得最开心" },
+  { name:"薯条",  emoji:"🐈", color:"#ffb84d", img:"imgs/shutiao.png",  award:"金灿灿的薯条，冲刺像小闪电" },
+  { name:"毛子",  emoji:"😻", color:"#ffd166", img:"imgs/maozi.png",    award:"毛子的毛在太阳下闪闪发光" },
+  { name:"张飞",  emoji:"😼", color:"#ff9d6b", award:"张飞最勇敢，大风大雨也不怕" },
+  { name:"麦麦",  emoji:"😽", color:"#a8e6cf", award:"麦麦的胡须一抖一抖，超可爱" },
+];
+/* 真猫头像的小圆徽章（赛道和奖状里都用它） */
+function catBadge(c, size){
+  if(!c.img) return c.emoji;
+  return '<img src="'+c.img+'" class="mini-badge" style="width:'+size+'px;height:'+size+'px">';
+}
+
+/* =============== 魔法事件池 =============== */
+/* 每个魔法：emoji、名字、对小朋友说的话、apply(cat) 效果 */
+const MAGICS = [
+  {
+    emoji:"🌈", name:"彩虹风", say:(c)=>"彩虹风呼呼吹，把"+c.name+"吹得飞起来啦！",
+    apply(c){ c.boost = Math.max(c.boost, 2.6); c.fxUntil = now()+1500; c.fxChar="🌈"; c.rainbowUntil = now()+1500; }
+  },
+  {
+    emoji:"🐟", name:"小鱼干", say:(c)=>c.name+"捡到了一条大鱼干，啊呜一口，跑得更快了！",
+    apply(c){ c.boost = Math.max(c.boost, 1.8); c.fxUntil = now()+1400; c.fxChar="🐟"; popEmoji(c,"😋"); }
+  },
+  {
+    emoji:"🎈", name:"大气球", say:(c)=>"一个大气球带着"+c.name+"飘呀飘，往前飘了好远！",
+    apply(c){ c.pos = Math.min(c.pos + rand(12,20), FINISH-1); c.fxUntil = now()+1400; c.fxChar="🎈"; popEmoji(c,"🎈"); }
+  },
+  {
+    emoji:"💤", name:"瞌睡虫", say:(c)=>c.name+"打了个大哈欠…呼噜呼噜，睡了一小会儿。",
+    apply(c){ c.slowUntil = now()+2200; c.fxUntil = now()+2200; c.fxChar="💤"; popEmoji(c,"😴"); }
+  },
+  {
+    emoji:"⚡", name:"闪电靴", say:(c)=>"咻——！"+c.name+"穿上了闪电靴！",
+    apply(c){ c.boost = Math.max(c.boost, 3.4); c.fxUntil = now()+1300; c.fxChar="⚡"; c.rocketUntil = now()+1300; }
+  },
+  {
+    emoji:"🧶", name:"毛线球", say:(c)=>c.name+"玩起了毛线球，滚来滚去，居然滚到了前面！",
+    apply(c){ c.pos = Math.min(c.pos + rand(8,14), FINISH-1); c.fxUntil = now()+1400; c.fxChar="🧶"; popEmoji(c,"🧶"); }
+  },
+  {
+    emoji:"🍦", name:"冰淇淋雨", say:"冰淇淋从天上掉下来啦！所有小猫都舔了一口，一起加速！",
+    all:true,
+    applyAll(){ cats.forEach(c=>{ c.boost = Math.max(c.boost, 1.6); c.fxUntil = now()+1300; c.fxChar="🍦"; }); weatherRain("🍦","🍰","🍭"); }
+  },
+  {
+    emoji:"🦋", name:"蝴蝶乐园", say:"一群蝴蝶飞进赛场，小猫们追着蝴蝶跑，越跑越起劲！",
+    all:true,
+    applyAll(){ cats.forEach(c=>{ c.boost = Math.max(c.boost, 1.5); }); weatherRain("🦋","🌸","🌼"); }
+  },
+  {
+    emoji:"🚀", name:"火箭喷射", say:(c)=>"轰隆隆！"+c.name+"变成小火箭冲出去啦！",
+    apply(c){ c.boost = Math.max(c.boost, 4.2); c.fxUntil = now()+1200; c.fxChar="🚀"; c.rocketUntil = now()+1200; popEmoji(c,"🔥"); }
+  },
+  {
+    emoji:"🌟", name:"星星魔法", say:(c)=>"一颗星星落在"+c.name+"头上，闪闪发光，快快跑！",
+    apply(c){ c.boost = Math.max(c.boost, 2.0); c.fxUntil = now()+1500; c.fxChar="🌟"; popEmoji(c,"✨"); }
+  },
+  {
+    emoji:"💧", name:"小水坑", say:(c)=>"哎呀，"+c.name+"踩进了小水坑，噗嗤一下滑了半步。",
+    apply(c){ c.slowUntil = now()+1200; c.fxUntil = now()+1200; c.fxChar="💧"; popEmoji(c,"💦"); }
+  },
+  {
+    emoji:"🎵", name:"音乐派对", say:"喇叭里放起了好听的歌，所有小猫蹦蹦跳跳往前跑！",
+    all:true,
+    applyAll(){ cats.forEach(c=>{ c.boost = Math.max(c.boost, 1.7); c.fxUntil = now()+1300; c.fxChar="🎵"; }); }
+  },
+];
+
+/* =============== 状态 =============== */
+const TRACK_EL = document.getElementById("track");
+const ANNOUNCE = document.getElementById("announce");
+const WEATHER  = document.getElementById("weather");
+const FINISH = 92;          // 终点位置(%)
+let cats = [];
+let running = true;
+let startTime = 0;
+let lastAutoEvent = 0;
+let audioCtx = null;
+
+const now = ()=>performance.now();
+const rand = (a,b)=>a+Math.random()*(b-a);
+const pick = arr=>arr[Math.floor(Math.random()*arr.length)];
+
+/* =============== 音效（WebAudio 小音符） =============== */
+function beep(freq, dur=0.12, type="sine", vol=0.15){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function happyJingle(){
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle",.18), i*140));
+}
+
+/* =============== 建赛道和猫咪 =============== */
+function buildTrack(){
+  TRACK_EL.innerHTML = "";
+  const finish = document.createElement("div");
+  finish.className = "finishline"; finish.id="finishline";
+  TRACK_EL.appendChild(finish);
+  const flag = document.createElement("div");
+  flag.className = "finishflag"; flag.textContent="🏁";
+  TRACK_EL.appendChild(flag);
+
+  cats = CATS.map((c,i)=>{
+    const lane = document.createElement("div");
+    lane.className = "lane";
+    lane.innerHTML = '<div class="lanebg"><div class="stripe"></div></div>';
+    TRACK_EL.appendChild(lane);
+
+    const el = document.createElement("div");
+    el.className = "cat" + (c.img ? " imgcat" : "");
+    el.style.color = c.color;
+    const bodyHtml = c.img
+      ? '<img class="avatar body" src="'+c.img+'" alt="'+c.name+'">'
+      : '<span class="body">'+c.emoji+'</span>';
+    el.innerHTML = '<span class="trail"></span>'+bodyHtml+'<span class="name">'+c.name+'</span><span class="fx"></span>';
+    lane.appendChild(el);
+
+    return {
+      ...c, idx:i, laneEl:lane, el,
+      bodyEl: el.querySelector(".body"),
+      fxEl: el.querySelector(".fx"),
+      trailEl: el.querySelector(".trail"),
+      pos: 2 + i*1.2,
+      baseSpeed: rand(2.2, 3.4),      // 每秒基础前进 %
+      boost: 0, boostDecay: 1.6,      // 加成每秒衰减
+      slowUntil: 0, fxUntil: 0, fxChar:"",
+      rainbowUntil:0, rocketUntil:0,
+      finished:false, finishTime:0, rank:0
+    };
+  });
+}
+
+/* =============== 飘出小表情 =============== */
+function popEmoji(cat, ch){
+  const e = document.createElement("span");
+  e.className = "float-emoji";
+  e.textContent = ch;
+  e.style.left = (30+Math.random()*30)+"%";
+  cat.laneEl.appendChild(e);
+  setTimeout(()=>e.remove(), 1500);
+}
+
+/* =============== 天气特效（冰淇淋雨/蝴蝶等） =============== */
+function weatherRain(...chars){
+  for(let i=0;i<26;i++){
+    const e = document.createElement("span");
+    e.className = "w-item";
+    e.textContent = pick(chars);
+    e.style.left = Math.random()*100+"vw";
+    e.style.animationDelay = (Math.random()*1.2)+"s";
+    WEATHER.appendChild(e);
+    setTimeout(()=>e.remove(), 3600);
+  }
+}
+
+/* =============== 广播 =============== */
+function announce(html){
+  ANNOUNCE.innerHTML = html;
+  ANNOUNCE.classList.remove("pop");
+  void ANNOUNCE.offsetWidth;   // 重新触发动画
+  ANNOUNCE.classList.add("pop");
+}
+
+/* =============== 施放魔法 =============== */
+function castMagic(magic, targetCat){
+  if(!running) return;
+  const c = targetCat || pick(cats.filter(c=>!c.finished)) || cats[0];
+  if(magic.all){ magic.applyAll(); }
+  else { magic.apply(c); }
+  announce('<span style="font-size:1.4em">'+magic.emoji+'</span>'+ (magic.say.length>1? magic.say(c) : magic.say));
+  beep(magic.all? 660 : pick([440,494,523,587]), .15, "triangle", .14);
+  if(!magic.all){
+    c.trailEl.textContent = magic.emoji;
+    setTimeout(()=>{ if(c.trailEl.textContent===magic.emoji) c.trailEl.textContent=""; }, 1300);
+  }
+}
+
+/* 随机一个魔法，随机一只猫 */
+function randomMagic(){
+  castMagic(pick(MAGICS));
+}
+
+/* =============== 撒花 =============== */
+function confettiBurst(){
+  const chars = ["🎉","🎊","✨","🌟","💖","🧡","💛","💚","💙","🐟","🐾"];
+  for(let i=0;i<50;i++){
+    const e = document.createElement("span");
+    e.className = "confetti";
+    e.textContent = pick(chars);
+    e.style.left = Math.random()*100+"vw";
+    e.style.animationDuration = (2.2+Math.random()*2)+"s";
+    e.style.animationDelay = (Math.random()*1.5)+"s";
+    document.body.appendChild(e);
+    setTimeout(()=>e.remove(), 5500);
+  }
+}
+
+/* =============== 游戏主循环 =============== */
+function gameLoop(t){
+  if(running){
+    const dt = Math.min((t - (gameLoop.last||t))/1000, 0.05);
+    gameLoop.last = t;
+
+    // 偶尔自动来一个魔法，让画面自己也好玩
+    if(t - lastAutoEvent > rand(6000,10000)){
+      lastAutoEvent = t;
+      randomMagic();
+    }
+
+    let anyRunning = false;
+    cats.forEach(c=>{
+      if(c.finished) return;
+      anyRunning = true;
+
+      let speed = c.baseSpeed;
+      if(c.boost > 0){ speed += c.boost; c.boost = Math.max(0, c.boost - c.boostDecay*dt); }
+      if(now() < c.slowUntil) speed *= 0.25;
+      c.pos += speed*dt*3.2;
+
+      // 小小随机抖动，让每只猫跑得不太一样
+      c.pos += Math.sin(t/300 + c.idx*2)*0.02;
+
+      if(c.pos >= FINISH){
+        c.finished = true;
+        c.pos = FINISH;
+        c.finishTime = t;
+        c.rank = cats.filter(x=>x.finished).length;
+        if(c.rank === 1){ onFinish(t); }
+      }
+
+      // 渲染
+      c.el.style.left = c.pos + "%";
+      const fx = c.fxEl, n = now();
+      if(n < c.fxUntil){ fx.textContent = c.fxChar; } else { fx.textContent = ""; }
+      c.el.classList.toggle("sleeping", n < c.slowUntil);
+      c.el.classList.toggle("rainbow", n < c.rainbowUntil);
+      c.el.classList.toggle("rocket", n < c.rocketUntil);
+    });
+
+    if(anyRunning) requestAnimationFrame(gameLoop);
+  }
+}
+
+/* =============== 结算 =============== */
+const AWARD_MEDALS = ["🥇","🥈","🥉","🎖️","🏅","⭐"];
+const EXTRA_AWARDS = [
+  "最会交朋友奖","笑容最甜奖","尾巴最好看奖","最勇敢向前冲奖","跑姿最搞笑奖","喵喵歌最好听奖"
+];
+function onFinish(t){
+  running = false;
+  happyJingle();
+  confettiBurst();
+  setTimeout(showResult, 900);
+}
+function showResult(){
+  const sorted = [...cats].sort((a,b)=>a.finishTime-b.finishTime || b.pos-a.pos);
+  const winner = sorted[0];
+  document.getElementById("winTitle").textContent = "🏆 "+winner.name+" 第一名！🎉";
+
+  const box = document.getElementById("awards");
+  box.innerHTML = "";
+  const extras = [...EXTRA_AWARDS].sort(()=>Math.random()-.5);
+  sorted.forEach((c,i)=>{
+    const div = document.createElement("div");
+    div.className = "award";
+    div.style.animationDelay = (i*0.15)+"s";
+    const medal = AWARD_MEDALS[Math.min(i, AWARD_MEDALS.length-1)];
+    const title = (i===0) ? "冠军闪闪发光！" : extras[i % extras.length];
+    div.innerHTML = '<span class="medal">'+medal+'</span><span><b>'+catBadge(c,30)+" "+c.name+'</b> — '+c.award+'，还获得了「'+title+'」！</span>';
+    box.appendChild(div);
+  });
+
+  document.getElementById("overlay").classList.add("show");
+}
+
+/* =============== 重开 =============== */
+function restart(){
+  document.getElementById("overlay").classList.remove("show");
+  buildTrack();
+  running = true;
+  startTime = now();
+  lastAutoEvent = now();
+  gameLoop.last = undefined;
+  announce("🐱 比赛开始啦！快按魔法按钮帮小猫们加油！");
+  beep(523,.12); setTimeout(()=>beep(659,.12),120); setTimeout(()=>beep(784,.2),240);
+  requestAnimationFrame(gameLoop);
+}
+document.getElementById("again").addEventListener("click", restart);
+
+/* =============== 魔法按钮（大按钮，方便小朋友戳） =============== */
+function buildMagicButtons(){
+  const box = document.getElementById("magicbtns");
+  const palette = ["#ff7eb3","#ffb703","#8ecae6","#a8e6cf","#c69cff","#ff9d6b","#7bdff2","#f7b2ff","#ffd166","#95d5b2","#f4a7b9","#b5e2fa"];
+  MAGICS.forEach((m,i)=>{
+    const b = document.createElement("button");
+    b.className = "magicbtn";
+    b.style.background = palette[i%palette.length];
+    b.innerHTML = '<span class="big">'+m.emoji+'</span>'+m.name;
+    b.addEventListener("click", ()=>{
+      // 点按钮时：全部类魔法给全场，单体魔法随机一只没到终点的猫
+      castMagic(m);
+    });
+    box.appendChild(b);
+  });
+  // 专属加油按钮：每只猫一个
+  const cheer = document.createElement("button");
+  cheer.className = "magicbtn";
+  cheer.style.background = "#5a3b8f";
+  cheer.innerHTML = '<span class="big">💪</span>给最爱加油';
+  cheer.addEventListener("click", ()=>{
+    const alive = cats.filter(c=>!c.finished);
+    if(!alive.length) return;
+    const c = pick(alive);
+    c.boost = Math.max(c.boost, 1.4);
+    c.fxUntil = now()+1200; c.fxChar="💖";
+    popEmoji(c,"💖"); popEmoji(c,"👏");
+    announce("💪 你给"+c.name+"加油！"+c.name+"听到了，跑得更带劲了！");
+    beep(700,.12,"sine",.15);
+  });
+  box.appendChild(cheer);
+}
+
+/* =============== 键盘 =============== */
+document.addEventListener("keydown", e=>{
+  if(!running) return;
+  if(e.repeat) return;
+  const k = e.key;
+  // 数字键 1-6：直接给对应小猫加油
+  const num = parseInt(k,10);
+  if(num>=1 && num<=6){
+    const c = cats[num-1];
+    if(!c.finished){
+      c.boost = Math.max(c.boost, 1.5);
+      c.fxUntil = now()+1200; c.fxChar="💖";
+      popEmoji(c,"💖");
+      announce("💖 你喊了「"+c.name+"加油！」"+c.name+"冲得更欢啦！");
+      beep(660,.12,"sine",.15);
+    }
+    return;
+  }
+  // 空格：随机魔法
+  if(k===" "){ randomMagic(); return; }
+  // 任意字母键：触发魔法（保证同一次会话里字母能翻出不同的魔法）
+  if(/^[a-zA-Z]$/.test(k)){
+    randomMagic();
+  }
+});
+
+/* =============== 启动 =============== */
+buildTrack();
+buildMagicButtons();
+requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>
