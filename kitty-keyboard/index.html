@@ -93,15 +93,7 @@ body{
 .cat-card.active .cat-name{background:#fff;border-radius:999px;padding:1px 8px}
 .cat-avatar{width:64px;height:58px;display:block;pointer-events:none}
 .cat-name{font-size:15px;font-weight:900;color:var(--ink);pointer-events:none;line-height:1.25}
-.cat-key{
-  position:absolute;top:-9px;right:-8px;width:28px;height:28px;border-radius:10px;
-  background:var(--card);border:3px solid var(--ink);color:var(--ink);
-  font-size:14px;font-weight:900;display:grid;place-items:center;box-shadow:0 2px 0 #E6CDB8;
-}
-.cat-card.rainbow .cat-key{background:#fff}
 .cat-card.active.rainbow{background:linear-gradient(135deg,#FF9A9A 0%,#FFC07A 20%,#FFE27A 40%,#9CE2AE 60%,#8BCBFF 80%,#C9A4FF 100%)}
-.cat-card.shake{animation:shake .36s ease}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px) rotate(-4deg)}75%{transform:translateX(7px) rotate(4deg)}}
 
 /* 提示条 */
 .prompt{
@@ -119,13 +111,11 @@ body{
   border-radius:999px;padding:5px 16px 5px 8px;box-shadow:0 4px 0 #E6CDB8;
   animation:pop .3s ease;
 }
-.challenge-cat{width:56px;height:50px;flex:none}
 .challenge-arrow{font-size:24px;font-weight:900;color:var(--ink-soft)}
 .challenge-key{
-  width:46px;height:46px;border-radius:13px;background:var(--paper);border:3px solid var(--ink);
+  width:auto;min-width:46px;height:46px;padding:0 10px;border-radius:13px;background:var(--paper);border:3px solid var(--ink);
   box-shadow:0 3px 0 #E6CDB8;display:grid;place-items:center;font-size:22px;font-weight:900;position:relative;
 }
-.challenge-key .paw{position:absolute;right:2px;bottom:1px;width:15px;height:15px}
 .challenge-label{font-size:17px;font-weight:900;white-space:nowrap}
 .challenge-card.right{background:#D8F7D5;animation:pop .45s ease}
 
@@ -200,14 +190,13 @@ body{
 .key.queued{background:#FFF3D1;box-shadow:0 5px 0 #D8BFA9,0 0 0 4px rgba(255,214,90,.55)}
 .key.special{font-size:18px;background:#FFF1DF}
 .key.space{font-size:22px;letter-spacing:4px;background:#FFF0D5}
-.key .paw{position:absolute;right:3px;bottom:2px;width:20px;height:20px;pointer-events:none;opacity:.95}
 .key.hint{animation:keyHint .65s ease-in-out infinite alternate}
 @keyframes keyHint{from{box-shadow:0 5px 0 #D8BFA9,0 0 0 0 rgba(255,214,90,.8)}to{box-shadow:0 5px 0 #D8BFA9,0 0 0 8px rgba(255,214,90,0)}}
 .key.hint::before{content:"";position:absolute;inset:-6px;border:3px dashed var(--ink);border-radius:17px;opacity:.75;pointer-events:none}
 
 @media(max-width:1080px){.brand{font-size:21px}.mode-btn{font-size:13px;padding:5px 9px}.mode-btn svg{width:16px;height:16px}.pill{font-size:14px;padding:7px 12px}}
 @media(max-width:940px){:root{--u:46px}.key{height:46px;font-size:18px}.cat-card{width:84px}.cat-avatar{width:52px;height:48px}.brand{font-size:19px}}
-@media(max-width:720px){:root{--u:34px}.key{height:40px;font-size:15px;border-radius:10px;border-width:2px;box-shadow:0 4px 0 #D8BFA9}.keyboard{gap:6px;padding:10px 10px 12px}.krow{gap:5px}.cat-card{width:70px;padding:4px}.cat-avatar{width:44px;height:40px}.cat-name{font-size:11px}.cat-key{width:20px;height:20px;font-size:10px}.kitten,.drop-cat{width:84px;height:94px}.brand{font-size:16px}.brand-badge{width:34px;height:34px}.mode-btn{font-size:11px;padding:4px 6px;gap:2px}.mode-btn svg{width:14px;height:14px}.pill{font-size:12px;padding:5px 8px}.star-box{font-size:14px;min-width:60px;padding:5px 8px}.prompt-text,.challenge-label{font-size:12px}}
+@media(max-width:720px){:root{--u:34px}.key{height:40px;font-size:15px;border-radius:10px;border-width:2px;box-shadow:0 4px 0 #D8BFA9}.keyboard{gap:6px;padding:10px 10px 12px}.krow{gap:5px}.cat-card{width:70px;padding:4px}.cat-avatar{width:44px;height:40px}.cat-name{font-size:11px}.kitten,.drop-cat{width:84px;height:94px}.brand{font-size:16px}.brand-badge{width:34px;height:34px}.mode-btn{font-size:11px;padding:4px 6px;gap:2px}.mode-btn svg{width:14px;height:14px}.pill{font-size:12px;padding:5px 8px}.star-box{font-size:14px;min-width:60px;padding:5px 8px}.prompt-text,.challenge-label{font-size:12px}}
 </style>
 </head>
 <body>
@@ -275,15 +264,14 @@ function svgCloud(x,y,s,delay){
 }
 
 const CATS = [
-  {name:'苹果猫', fur:'#FF7B7B', stripe:'#E45E5E', ear:'#FFC2C2', key:'A', keycolor:'#FFD5D5'},
-  {name:'橘子猫', fur:'#FFA85C', stripe:'#E88B3F', ear:'#FFD9B3', key:'S', keycolor:'#FFE3C4'},
-  {name:'香蕉猫', fur:'#FFD65A', stripe:'#E8B93C', ear:'#FFF0B8', key:'D', keycolor:'#FFF0B8'},
-  {name:'薄荷猫', fur:'#7ED99A', stripe:'#5BBC7B', ear:'#C9F3D6', key:'F', keycolor:'#D2F5DC'},
-  {name:'蓝莓猫', fur:'#79C4FF', stripe:'#54A5E8', ear:'#C6E7FF', key:'J', keycolor:'#D3ECFF'},
-  {name:'葡萄猫', fur:'#C49BFF', stripe:'#A477E8', ear:'#E4D1FF', key:'K', keycolor:'#E7DAFF'},
-  {name:'彩虹猫', fur:'#FFC93C', stripe:'#FFF3E3', ear:'#FFE2EC', key:'SPACE', keycolor:'#FFE9F6', rainbow:true}
+  {name:'苹果猫', fur:'#FF7B7B', stripe:'#E45E5E', ear:'#FFC2C2', keycolor:'#FFD5D5'},
+  {name:'橘子猫', fur:'#FFA85C', stripe:'#E88B3F', ear:'#FFD9B3', keycolor:'#FFE3C4'},
+  {name:'香蕉猫', fur:'#FFD65A', stripe:'#E8B93C', ear:'#FFF0B8', keycolor:'#FFF0B8'},
+  {name:'薄荷猫', fur:'#7ED99A', stripe:'#5BBC7B', ear:'#C9F3D6', keycolor:'#D2F5DC'},
+  {name:'蓝莓猫', fur:'#79C4FF', stripe:'#54A5E8', ear:'#C6E7FF', keycolor:'#D3ECFF'},
+  {name:'葡萄猫', fur:'#C49BFF', stripe:'#A477E8', ear:'#E4D1FF', keycolor:'#E7DAFF'},
+  {name:'彩虹猫', fur:'#FFC93C', stripe:'#FFF3E3', ear:'#FFE2EC', keycolor:'#FFE9F6', rainbow:true}
 ];
-const CAT_BY_KEY = Object.fromEntries(CATS.map((c,i)=>[c.key,i]));
 
 function kittenSVG(cat, avatar=false){
   const rid = 'rg' + (++svgUid);
@@ -373,24 +361,6 @@ function playSoft(){
   tone(392,.2,.10,'sine');
   tone(523.25,.22,.08,'sine',.06);
 }
-/* 语音点名：给 4 岁孩子念出颜色猫和键名，静音或不支持时静默降级 */
-let lastSpeak = 0;
-function speakCat(i){
-  if(muted || !('speechSynthesis' in window)) return;
-  const now = performance.now();
-  if(now - lastSpeak < 380) return;
-  lastSpeak = now;
-  try{
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const c = CATS[i];
-    const u = new SpeechSynthesisUtterance(c.rainbow ? '彩虹猫，喵！' : `${c.name}，${c.key}`);
-    u.lang = 'zh-CN'; u.rate = 1.05; u.pitch = 1.25;
-    const zh = synth.getVoices().find(v=>/^zh/i.test(v.lang));
-    if(zh) u.voice = zh;
-    setTimeout(()=>synth.speak(u), 0);
-  }catch(_){}
-}
 /* 触屏用 pointerdown 即时响应，键盘 Enter/Space 仍走 click，按元素一次性去重 */
 function bindTap(el, fn){
   el.addEventListener('pointerdown', e=>{
@@ -430,12 +400,6 @@ function buildKeyboard(){
       b.dataset.key = def.k;
       if(def.act) b.dataset.act = def.act;
       b.textContent = def.label || def.k;
-      if(def.k in CAT_BY_KEY){
-        const ci = CAT_BY_KEY[def.k];
-        const paw = document.createElement('span');
-        paw.className='paw'; paw.innerHTML = svgPaw(CATS[ci].fur, !!CATS[ci].rainbow);
-        b.appendChild(paw);
-      }
       bindTap(b,()=>onKey(def.k,b));
       r.appendChild(b);
       if(!keyEls.has(def.k)) keyEls.set(def.k,b);
@@ -469,7 +433,7 @@ function buildPicker(){
     const b = document.createElement('button');
     b.type='button'; b.className='cat-card' + (i===activeCat?' active':'') + (c.rainbow?' rainbow':'');
     b.style.setProperty('--card', c.rainbow ? '#FFD65A' : c.fur);
-    b.innerHTML = `<span class="cat-key">${c.rainbow?'★':c.key}</span><span class="cat-avatar">${kittenSVG(c,true)}</span><span class="cat-name">${c.name}</span>`;
+    b.innerHTML = `<span class="cat-avatar">${kittenSVG(c,true)}</span><span class="cat-name">${c.name}</span>`;
     bindTap(b,()=>onCat(i,b));
     p.appendChild(b);
   });
@@ -521,7 +485,6 @@ function setMode(m){
   clearTimeout(successTimer);
   document.querySelectorAll('.key.pressed,.key.queued').forEach(k=>k.classList.remove('pressed','rainbow-pressed','queued'));
   catDrop.innerHTML=''; activeDrops.clear();
-  if('speechSynthesis' in window) window.speechSynthesis.cancel();
   kitten.classList.toggle('party-hidden', m==='party');
   renderPrompt();
   if(m!=='party') setPos(homePos());
@@ -529,7 +492,6 @@ function setMode(m){
 }
 bindTap(soundBtn,()=>{
   soundOn = !soundOn; muted = !soundOn;
-  if(!soundOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
   renderControls();
   if(soundOn) playSoft();
 });
@@ -543,24 +505,24 @@ function renderPrompt(){
     return;
   }
   if(mode==='party'){
-    box.innerHTML = `<div class="prompt-text">${svgPaw('#FFC93C',true)}<span>按几个键，就有几只小猫跳下来摁它们</span></div>`;
+    box.innerHTML = `<div class="prompt-text">${svgPaw('#FFC93C',true)}<span>点猫或按键，每一下跳下来一只小猫</span></div>`;
     document.querySelectorAll('.key.hint').forEach(k=>k.classList.remove('hint'));
     return;
   }
   if(!challenge) newChallenge();
-  const c = CATS[challenge];
+  const label = challenge==='SPACE' ? '空格' : challenge;
   box.innerHTML = `<div class="challenge-card" id="challengeCard">
-      <span class="challenge-label">帮小猫找到它的键</span>
-      <span class="challenge-cat">${kittenSVG(c,true)}</span>
+      <span class="challenge-label">找到会发光的键</span>
       <span class="challenge-arrow">→</span>
-      <span class="challenge-key">${c.key}<span class="paw">${svgPaw(c.fur)}</span></span>
+      <span class="challenge-key">${label}</span>
     </div>`;
   document.querySelectorAll('.key.hint').forEach(k=>k.classList.remove('hint'));
-  const targetKey = keyEls.get(c.key);
+  const targetKey = keyEls.get(challenge);
   if(targetKey) targetKey.classList.add('hint');
 }
 function newChallenge(){
-  challenge = Math.floor(Math.random()*6); // 彩虹猫专用于「一起跳」
+  const keys = [...keyEls.keys()];
+  challenge = keys[Math.floor(Math.random()*keys.length)];
   renderPrompt();
 }
 
@@ -655,6 +617,7 @@ async function kittyPress(keyEl, colorIndex, t, token){
   const ok2 = await glide({x:landX,y:home.y},{x:landX,y:landY},t.jump,56,false,token);
   if(!ok2) return;
 
+  keyEl.style.setProperty('--keycolor', CATS[colorIndex].keycolor);
   keyEl.classList.add('pressed');
   if(colorIndex===6) keyEl.classList.add('rainbow-pressed');
   kittenInner.classList.add('squash');
@@ -776,6 +739,7 @@ function dropCat(keyEl, colorIndex){
   ], {duration:340, easing:'cubic-bezier(.25,.7,.35,1)', fill:'both'}).finished.then(()=>{
     if(token!==sessionToken || mode!=='party'){ cleanup(); return; }
     keyEl.classList.remove('queued');
+    keyEl.style.setProperty('--keycolor', cat.keycolor);
     keyEl.classList.add('pressed');
     if(cat.rainbow) keyEl.classList.add('rainbow-pressed');
     playKeySound(keyEl.dataset.key);
@@ -795,45 +759,32 @@ function dropCat(keyEl, colorIndex){
 }
 
 /* ================= 交互总控 ================= */
-function colorFor(key){
-  if(key in CAT_BY_KEY) return CAT_BY_KEY[key];
-  const n = key.split('').reduce((a,ch)=>a+ch.charCodeAt(0),0);
-  return n % 6;
+/* ================= 交互总控：猫与键完全随机，无固定映射 ================= */
+function randomKeyEl(){
+  const keys = [...keyEls.keys()];
+  return keyEls.get(keys[Math.floor(Math.random()*keys.length)]);
+}
+function randomCat(){
+  return Math.floor(Math.random()*CATS.length);
 }
 function onCat(i, cardEl){
-  speakCat(i);
   if(mode==='party'){
-    dropCat(keyEls.get(CATS[i].key), i);
+    dropCat(randomKeyEl(), i);
     return;
   }
-  const c = CATS[i];
-  if(c.rainbow){ setMode('party'); dropCat(keyEls.get('SPACE'), 6); return; } // 彩虹猫切模式并单独跳一次
-  const keyEl = keyEls.get(c.key);
-  if(mode==='find'){
-    if(i===challenge){
-      success();
-    }else{
-      cardEl.classList.remove('shake'); void cardEl.offsetWidth; cardEl.classList.add('shake');
-      playSoft();
-      return;
-    }
-  }
-  if(keyEl) enqueue(keyEl,i);
+  if(CATS[i].rainbow){ setMode('party'); return; } // 彩虹猫切到「一起跳」
+  enqueue(randomKeyEl(), i);
 }
 function onKey(key, keyEl){
-  const ci = colorFor(key);
-  const catIndex = key in CAT_BY_KEY ? CAT_BY_KEY[key] : ci;
   if(mode==='party'){
-    dropCat(keyEl, catIndex);
-    speakCat(catIndex);
+    dropCat(keyEl, randomCat());
     return;
   }
-  if(key in CAT_BY_KEY) speakCat(catIndex);
-  if(mode==='find' && key in CAT_BY_KEY){
-    if(CAT_BY_KEY[key]===challenge) success();
+  if(mode==='find'){
+    if(key===challenge) success();
     else { playSoft(); return; }
   }
-  enqueue(keyEl, ci);
+  enqueue(keyEl, randomCat());
 }
 let successTimer = null;
 function success(){
