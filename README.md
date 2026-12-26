@@ -13,6 +13,7 @@
 | 小猫咪魔法赛跑 | [cat-race/](cat-race/) | 6 只猫咪同场竞技，敲字母随机触发 12 种魔法，数字键点名加油，全员奖状结算 |
 | 小猫咪键盘乐园 | [kitty-keyboard/](kitty-keyboard/) | 小猫摁键认键盘，含自由玩、找一找、一起跳三种模式 |
 | 喵了个喵 | [miao-le-ge-miao/](miao-le-ge-miao/) | 5 岁小朋友的三消：六只颜色各异的猫卡牌，8 格盘子凑三张消除，三档难度，含提示 / 悔一步 / 洗牌，另附原生微信小程序版 |
+| 静姝的蛋糕铺 | [games/cake-puzzle/](games/cake-puzzle/) | 照配方卡一层层拼蛋糕或自由创作，6 张订单、本地存档、图片导出 |
 
 ## 《小猫咪赛跑》玩法
 
@@ -54,11 +55,15 @@
 .
 ├── index.html                     # 合集首页
 ├── games/
-│   └── kitty-race/
-│       ├── index.html             # 3D 版主程序（单文件，含 Three.js / 图片 / 音频）
-│       ├── classic-2d.html        # 2D 经典版
-│       ├── preview-start.png      # 首页预览：起跑画面
-│       └── preview-race.png       # 首页预览：比赛中画面
+│   ├── kitty-race/
+│   │   ├── index.html             # 3D 版主程序（单文件，含 Three.js / 图片 / 音频）
+│   │   ├── classic-2d.html        # 2D 经典版
+│   │   ├── preview-start.png      # 首页预览：起跑画面
+│   │   └── preview-race.png       # 首页预览：比赛中画面
+│   └── cake-puzzle/               # 静姝的蛋糕铺
+│       ├── index.html
+│       ├── style.css
+│       └── game.js
 ├── cat-race/                      # 小猫咪魔法赛跑
 │   ├── index.html
 │   └── imgs/                      # 猫咪头像
